@@ -39,18 +39,24 @@ revoke all on public.user_roles from anon, authenticated;
 grant select on public.user_roles to authenticated;
 create policy "Users can read their own role" on public.user_roles for select to authenticated using (user_id = (select auth.uid()));
 
-create or replace function public.is_staff()
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to authenticated;
+
+create or replace function private.is_staff()
 returns boolean language sql stable security definer set search_path = ''
-as $$ select exists (select 1 from public.user_roles r where r.user_id = (select auth.uid()) and r.role in ('admin','moderator','support')); $$;
+as $ select exists (select 1 from public.user_roles r where r.user_id = (select auth.uid()) and r.role in ('admin','moderator','support')); $;
+grant execute on function private.is_staff() to authenticated;
+revoke execute on function private.is_staff() from anon, public;
 
 create policy "Creator and owner can read own profiles" on public.member_profiles
-for select to authenticated using (created_by = (select auth.uid()) or profile_owner_id = (select auth.uid()) or public.is_staff());
+for select to authenticated using (created_by = (select auth.uid()) or profile_owner_id = (select auth.uid()) or private.is_staff());
 create policy "Creator can create profile with consent" on public.member_profiles
 for insert to authenticated with check (created_by = (select auth.uid()) and consent_confirmed_at is not null and status = 'pending');
 create or replace function public.prevent_member_status_self_approval()
 returns trigger language plpgsql security definer set search_path = ''
 as $ begin
-  if not public.is_staff() and new.status is distinct from old.status then
+  if not private.is_staff() and new.status is distinct from old.status then
     raise exception 'Only authorised moderators can change profile publication status';
   end if;
   return new;
@@ -62,7 +68,7 @@ for each row execute function public.prevent_member_status_self_approval();
 create policy "Creator or owner can update own pending profiles" on public.member_profiles
 for update to authenticated using ((created_by = (select auth.uid()) or profile_owner_id = (select auth.uid())) and status in ('pending','published','paused'))
 with check (created_by = (select auth.uid()) or profile_owner_id = (select auth.uid()));
-create policy "Staff can moderate member profiles" on public.member_profiles for update to authenticated using (public.is_staff()) with check (public.is_staff());
+create policy "Staff can moderate member profiles" on public.member_profiles for update to authenticated using (private.is_staff()) with check (private.is_staff());
 
 create policy "Creator or owner can delete own profiles" on public.member_profiles
 for delete to authenticated using (created_by = (select auth.uid()) or profile_owner_id = (select auth.uid()));
