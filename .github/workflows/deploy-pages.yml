@@ -20,6 +20,8 @@ jobs:
           persist-credentials: false
       - name: Validate website pages and links
         run: node scripts/validate-site.mjs
+      - name: Check global location helper JavaScript syntax
+        run: node --check assets/js/location-hierarchy.js
       - name: Validate critical project files
         run: |
           test -s index.html
