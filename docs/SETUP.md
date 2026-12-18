@@ -2,37 +2,47 @@
 
 ## Current architecture
 - Static bilingual website: English primary, Hindi secondary.
-- GitHub Pages deployment workflow (free hosting preview; no custom domain required).
-- Existing Supabase project: `ahirwar-matrimony` (Free organization, restored and active at last check).
+- Hosting: Cloudflare Pages Free, project `ahirwarsamaj`, repository-connected to `main`.
+- Preview URL: https://ahirwarsamaj.pages.dev
+- Existing Supabase project: `ahirwar-matrimony` (Free organization, restored and ACTIVE_HEALTHY).
 - Additive database migrations preserve the legacy `profiles`, `favorites`, and `subscriptions` tables.
 - Supabase Auth, RLS-protected family/self profiles, member-only search, contact requests, moderation, events, directory, reports and membership ledgers.
 - Razorpay Edge Function source is in GitHub; payment functions are not deployed or live until server-side merchant secrets are configured and tested.
+- GitHub Actions runs static quality validation only. Cloudflare Pages handles automatic deployment from GitHub.
 
-## GitHub Pages
-1. Open repository Settings → Pages.
-2. Set Build and deployment source to **GitHub Actions**.
-3. The workflow `.github/workflows/deploy-pages.yml` validates the static site then deploys it.
-4. Preview URL will be `https://avnishahirwar.github.io/ahirwarsamaj/` after a successful deployment.
-5. If no deployment starts automatically, open the Actions tab → Deploy Ahirwar Samaj to GitHub Pages → Run workflow → select `main` → Run workflow. Confirm both build and deploy jobs succeed before sharing the preview URL.
-5. The temporary GitHub Pages preview is intentionally blocked from search indexing by robots.txt and noindex tags. This avoids indexing the project URL before the real domain exists.
-6. Do not add a CNAME until the owner purchases the domain and updates DNS. The current canonical metadata uses the intended future domain and must be verified when it is owned and pointed correctly. At domain launch, remove temporary noindex tags, allow crawling in robots.txt, and verify the sitemap/canonical URLs.
+## Cloudflare Pages deployment
+1. The Cloudflare Pages project already exists: `ahirwarsamaj`.
+2. It is connected to GitHub repository `avnishahirwar/ahirwarsamaj`, production branch `main`.
+3. Every push to `main` triggers a Cloudflare production deployment.
+4. Preview/production address: https://ahirwarsamaj.pages.dev
+5. Project is configured as a static site (build command `exit 0`, output directory `.`); no build service or paid plan was selected.
+6. Verify deployment state in Cloudflare Dashboard → Workers & Pages → ahirwarsamaj → Deployments.
+
+GitHub Pages was not used because the GitHub integration could validate the repository but could not create the Pages site (the Pages API returned `Resource not accessible by integration`). The GitHub workflow is now CI validation only; it no longer attempts a GitHub Pages deploy.
+
+## Temporary preview indexing
+- `robots.txt` currently disallows crawling of the entire preview.
+- HTML pages include `noindex,nofollow` while using the temporary `pages.dev` host.
+- Canonical metadata is reserved for the intended future domain. Do not submit the preview URL to Search Console.
+- After the custom domain is purchased and verified, remove the temporary noindex directives, update robots.txt to allow crawling, verify canonical URLs and sitemap, and only then submit the sitemap to Search Console.
 
 ## Supabase Auth URLs
 In Supabase Dashboard → Authentication → URL Configuration:
-- For the GitHub Pages preview, set Site URL to `https://avnishahirwar.github.io/ahirwarsamaj/`.
-- Add Redirect URL `https://avnishahirwar.github.io/ahirwarsamaj/dashboard.html`.
-- When the custom domain is purchased and verified, update Site URL and allowlist to the exact HTTPS domain and dashboard redirect.
+- Set Site URL to `https://ahirwarsamaj.pages.dev`.
+- Add Redirect URL `https://ahirwarsamaj.pages.dev/dashboard.html`.
+- Add Redirect URL `https://ahirwarsamaj.pages.dev/hi/dashboard.html`.
+- After the custom domain is purchased and verified, update Site URL and allowlist to the exact HTTPS domain and both dashboard routes.
 
 Email confirmation should remain enabled. SMS OTP is not configured; use email/password until a free, secure SMS option is verified.
 
 ## Admin bootstrap
-1. Register your own account using the website.
-2. Confirm the email and sign in once.
+1. Open https://ahirwarsamaj.pages.dev/auth.html and register your own account.
+2. Confirm the email and sign in once. This requires the Supabase Auth URL configuration above.
 3. In Supabase SQL Editor, look up your own Auth user ID:
    `select id, email from auth.users where email = 'YOUR_ACCOUNT_EMAIL';`
 4. Insert only your own account as the initial admin:
    `insert into public.user_roles(user_id, role) values ('YOUR_AUTH_USER_UUID','admin') on conflict (user_id) do update set role = excluded.role;`
-5. Visit `/admin.html`. Do not assign admin to any unverified account.
+5. Visit `https://ahirwarsamaj.pages.dev/admin.html`. Do not assign admin to any unverified account.
 
 The public repository does not contain service-role credentials. Never paste service-role keys or Razorpay secrets into browser code, GitHub, chat, or documentation.
 
@@ -44,5 +54,7 @@ Read `docs/RAZORPAY_SETUP.md`. Payment is not live. The checkout UI calls authen
 - Exact date of birth, account owner IDs and payment secrets are not exposed in the public profile view.
 - Profile publication is moderator-controlled.
 - Photos use a private storage bucket; do not make the bucket public.
+- Legacy public profile listing has been restricted; authenticated users can read their own legacy profile row only.
+- Legacy users cannot directly create or edit subscription records; payment activation must happen through trusted server-side verification.
 - Public directory, event and story content must be reviewed before publication.
-- The current database still reports a legacy SECURITY DEFINER function warning for the pre-existing `public.handle_new_user()`. It was not altered because it belongs to the earlier schema and needs separate trigger review.
+- Supabase Security Advisor currently reports no issues; the seven RLS performance warnings and legacy security-definer function warning have been resolved.
