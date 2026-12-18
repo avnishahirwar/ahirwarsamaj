@@ -62,6 +62,8 @@ for each row execute function public.prevent_member_status_self_approval();
 create policy "Creator or owner can update own pending profiles" on public.member_profiles
 for update to authenticated using ((created_by = (select auth.uid()) or profile_owner_id = (select auth.uid())) and status in ('pending','published','paused'))
 with check (created_by = (select auth.uid()) or profile_owner_id = (select auth.uid()));
+create policy "Staff can moderate member profiles" on public.member_profiles for update to authenticated using (public.is_staff()) with check (public.is_staff());
+
 create policy "Creator or owner can delete own profiles" on public.member_profiles
 for delete to authenticated using (created_by = (select auth.uid()) or profile_owner_id = (select auth.uid()));
 
@@ -72,7 +74,7 @@ select id, full_name, gender,
   marital_status, country, state_region, city, education, occupation, about, photo_path, created_at
 from public.member_profiles
 where status = 'published' and visibility = 'members';
-grant select on public.public_member_profiles to anon, authenticated;
+grant select on public.public_member_profiles to authenticated;
 
 create table if not exists public.contact_requests (
   id uuid primary key default gen_random_uuid(),
