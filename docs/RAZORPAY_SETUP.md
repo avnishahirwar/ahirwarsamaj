@@ -1,7 +1,7 @@
 # Razorpay setup (not enabled)
 The application currently has no payment credentials and does not collect payments.
 
-Membership prices are draft one-time membership fees: Silver ₹99/90 days, Gold ₹199/180 days, Platinum ₹399/365 days. These are not automatic recurring debits. If recurring auto-renewal is later required, the product and consent flow must be redesigned and approved first.
+Membership prices are draft one-time membership fees: Silver ₹99/30 days, Gold ₹199/60 days, Platinum ₹399/90 days. These are not automatic recurring debits. If recurring auto-renewal is later required, the product and consent flow must be redesigned and approved first.
 
 ## Required server-side secrets only
 Set these in Supabase Edge Function secrets, never in browser JavaScript or Git:
