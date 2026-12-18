@@ -91,6 +91,7 @@
     if (!input) return;
     input.hidden = !visible;
     input.disabled = !visible;
+    if (!visible) input.value = '';
     if (placeholder) input.placeholder = placeholder;
   }
 
