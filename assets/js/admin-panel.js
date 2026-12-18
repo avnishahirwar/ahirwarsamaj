@@ -203,7 +203,7 @@ async function loadStaffRoles(){
     else{
       const select=n('select','status-select');['admin','moderator','support'].forEach(v=>{const o=n('option','',v);o.value=v;o.selected=v===r.role;select.append(o);});
       detail.append(select,button(T.saveRole,async()=>{
-        try{const {data,error}=await db.from('user_roles').update({role:select.value}).eq('user_id',r.user_id).select('user_id').maybeSingle();if(error)throw error;if(!data)throw new Error(T.noUpdate);toast(T.staffUpdated);await loadStaffRoles();}
+        try{if(select.value==='admin'&&!window.confirm((hi?'इस खाते को Admin अधिकार देने की पुष्टि करें: ':'Confirm granting Admin privileges to this account: ')+r.user_id))return;const {data,error}=await db.from('user_roles').update({role:select.value}).eq('user_id',r.user_id).select('user_id').maybeSingle();if(error)throw error;if(!data)throw new Error(T.noUpdate);toast(T.staffUpdated);await loadStaffRoles();}
         catch(e){toast(e.message||T.failed,true);}
       }),button(T.removeRole,async()=>{
         if(!window.confirm((hi?'क्या इस व्यक्ति की स्टाफ पहुँच हटानी है? ':'Remove staff access for this user? ')+r.user_id))return;
@@ -224,7 +224,7 @@ function addStaffForm(){
     e.preventDefault();const id=$('staffUserId').value.trim();
     if(!/^[0-9a-fA-F-]{36}$/.test(id)){toast(T.failed,true);return;}
     if(id===user.id){toast(T.roleSelf,true);return;}
-    try{const {data,error}=await db.from('user_roles').upsert({user_id:id,role:$('staffRole').value},{onConflict:'user_id'}).select('user_id').maybeSingle();if(error)throw error;if(!data)throw new Error(T.noUpdate);toast(T.staffUpdated);form.reset();await loadStaffRoles();}
+    if($('staffRole').value==='admin'&&!window.confirm((hi?'इस खाते को Admin अधिकार देने की पुष्टि करें: ':'Confirm granting Admin privileges to this account: ')+id))return;try{const {data,error}=await db.from('user_roles').upsert({user_id:id,role:$('staffRole').value},{onConflict:'user_id'}).select('user_id').maybeSingle();if(error)throw error;if(!data)throw new Error(T.noUpdate);toast(T.staffUpdated);form.reset();await loadStaffRoles();}
     catch(err){toast(err.message||T.failed,true);}
   };
   box.append(form);x.body.insertBefore(box,x.list);
