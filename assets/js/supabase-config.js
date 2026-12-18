@@ -1,7 +1,6 @@
-// Public browser configuration only. Replace these placeholders after restoring/configuring Supabase.
-// The publishable key is designed for browser use with strict Row Level Security.
-// NEVER add a Supabase service_role/secret key, Razorpay secret, or webhook secret here.
+// Supabase public browser configuration. This publishable key is safe to expose only with RLS enabled.
 window.AHIRWAR_SUPABASE = {
-  url: "YOUR_SUPABASE_PROJECT_URL",
-  publishableKey: "YOUR_SUPABASE_PUBLISHABLE_KEY"
+  url: "https://yjxqjdzehgzmabxtignm.supabase.co",
+  publishableKey: "sb_publishable_b_AShg7MBSpufpkYAkQeUA_sjr8DHmC"
 };
+// Never add a service_role key, Supabase secret key, Razorpay secret, or webhook secret here.
