@@ -8,6 +8,29 @@
   const API = "https://www.geoboundaries.org/api/current/gbOpen";
   const cache = new Map();
   const $ = (id) => document.getElementById(id);
+  function localized(message) {
+    if (document.documentElement.lang !== "hi") return message;
+    const fixed = [
+      ["Loading worldwide country list…","दुनिया भर के देशों की सूची लोड हो रही है…"],
+      ["Country suggestions loaded. You can also type a country manually.","देशों के सुझाव लोड हो गए। आप देश का नाम स्वयं भी लिख सकते हैं।"],
+      ["Country suggestions are temporarily unavailable. Manual entry is still available.","देशों के सुझाव फिलहाल उपलब्ध नहीं हैं। आप नाम स्वयं भी लिख सकते हैं।"],
+      ["District-to-region links are unavailable in this country's boundary data. The district list remains unfiltered; you can type the exact district manually.","इस देश के सीमा-डेटा में जिले और राज्य/क्षेत्र का संबंध उपलब्ध नहीं है। जिला सूची फ़िल्टर नहीं हुई है; आप जिला स्वयं लिख सकते हैं।"],
+      ["District suggestions are filtered for the selected region. You can type a missing district manually.","चयनित राज्य/क्षेत्र के अनुसार जिलों के सुझाव फ़िल्टर किए गए हैं। छूटा हुआ जिला स्वयं लिख सकते हैं।"],
+      ["Choose a country suggestion or enter a country name. You can type missing regions manually.","देश का सुझाव चुनें या देश का नाम लिखें। छूटे हुए राज्य/क्षेत्र स्वयं लिख सकते हैं।"],
+      ["Enter the country, state/province and district manually.","देश, राज्य/प्रांत और जिला स्वयं लिखें।"],
+      ["You can type any missing place manually. Data: geoBoundaries Open.","छूटा हुआ स्थान स्वयं लिख सकते हैं। डेटा स्रोत: geoBoundaries Open."]
+    ];
+    for (const [source, target] of fixed) message = message.replace(source, target);
+    if (/^Loading .+ administrative areas…$/.test(message)) return "चयनित देश के प्रशासनिक क्षेत्र लोड हो रहे हैं…";
+    message = message.replace("No first-level list", "पहले स्तर की सूची उपलब्ध नहीं");
+    message = message.replace("No second-level list", "दूसरे स्तर की सूची उपलब्ध नहीं");
+    message = message.replace(/state \/ province \/ region/gi, "राज्य/प्रांत/क्षेत्र");
+    message = message.replace(/district \/ county \/ local area/gi, "जिला/काउंटी/स्थानीय क्षेत्र");
+    message = message.replace(/state/gi, "राज्य").replace(/province/gi, "प्रांत").replace(/region/gi, "क्षेत्र");
+    message = message.replace(/district/gi, "जिला").replace(/county/gi, "काउंटी").replace(/local area/gi, "स्थानीय क्षेत्र");
+    message = message.replace(/options/gi, "विकल्प");
+    return message;
+  }
   const clean = (value) => String(value || "").trim();
   const key = (value) => clean(value).toLocaleLowerCase().replace(/[.\\s]+/g, " ");
   const unique = (items) => [...new Set(items.map(clean).filter(Boolean))].sort((a, b) => a.localeCompare(b));
@@ -46,7 +69,7 @@
 
   function setStatus(elements, message) {
     elements.forEach((element) => {
-      if (element) element.textContent = message;
+      if (element) element.textContent = localized(message);
     });
   }
 
