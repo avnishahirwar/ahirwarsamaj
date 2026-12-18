@@ -171,6 +171,6 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll("form").forEach(attach);
+    document.querySelectorAll("form, .searchBox").forEach(attach);
   });
 })();
