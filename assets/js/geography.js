@@ -265,6 +265,10 @@
       })).filter(item => item.id && item.name)
         .sort((a, b) => a.name.localeCompare(b.name));
       setOptions(countrySelect, clean, t('Choose a country', 'देश चुनें'));
+      const manualOption = document.createElement('option');
+      manualOption.value = '__manual__';
+      manualOption.textContent = t('Not listed? Enter manually', 'सूची में नहीं? स्वयं लिखें');
+      countrySelect.append(manualOption);
       const params = new URLSearchParams(window.location.search);
       const requestedCountry = (params.get('country') || '').trim().toLocaleLowerCase();
       if (requestedCountry) {
@@ -282,7 +286,19 @@
           ));
         }
       }
-      countrySelect.addEventListener('change', loadStates);
+      countrySelect.addEventListener('change', () => {
+        if (countrySelect.value === '__manual__') {
+          selectedCountry = null;
+          resetState(t('Manual entry selected', 'स्वयं स्थान दर्ज करें'));
+          setManualVisible(el.countryManual, true, t('Enter country', 'देश लिखें'));
+          setManualVisible(el.stateManual, true, fallbackStateLabel);
+          setManualVisible(el.districtManual, true, fallbackDistrictLabel);
+          say(t('Enter the country, state or province, and district or local area manually.', 'देश, राज्य / प्रांत और जिला / स्थानीय क्षेत्र स्वयं लिखें।'));
+          return;
+        }
+        setManualVisible(el.countryManual, false);
+        loadStates();
+      });
       stateSelect.addEventListener('change', loadDistricts);
     } catch (error) {
       setOptions(countrySelect, [], t('Manual entry available', 'स्वयं लिख सकते हैं'));
@@ -302,8 +318,8 @@
         const s = stateSelect.selectedOptions[0];
         const d = districtSelect.selectedOptions[0];
         return {
-          country: c && c.value ? (c.dataset.name || c.textContent) : (el.countryManual ? el.countryManual.value.trim() : ''),
-          countryIso3: c && c.value ? c.value : null,
+          country: c && c.value && c.value !== '__manual__' ? (c.dataset.name || c.textContent) : (el.countryManual ? el.countryManual.value.trim() : ''),
+          countryIso3: c && c.value && c.value !== '__manual__' ? c.value : null,
           stateRegion: s && s.value ? (s.dataset.name || s.textContent) : (el.stateManual ? el.stateManual.value.trim() : ''),
           admin1Code: s && s.value ? s.value : null,
           admin2Region: d && d.value ? (d.dataset.name || d.textContent) : (el.districtManual ? el.districtManual.value.trim() : ''),
