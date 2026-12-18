@@ -22,17 +22,10 @@ Deno.serve(async (req) => {
   const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: signature } = body;
   if (!orderId || !paymentId || !signature) return reply({ error: "Missing payment verification fields" }, 400);
   const expected = await hmacHex(keySecret, orderId + "|" + paymentId);
-  if (expected.length !== signature.length || !crypto.subtle.timingSafeEqual) {
-    // Constant-time comparison below works in all supported Deno runtimes.
-    const a = new TextEncoder().encode(expected), b = new TextEncoder().encode(signature);
-    if (a.length !== b.length) return reply({ error: "Invalid payment signature" }, 400);
-    let diff = 0; for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-    if (diff !== 0) return reply({ error: "Invalid payment signature" }, 400);
-  } else {
-    const a = new TextEncoder().encode(expected), b = new TextEncoder().encode(signature);
-    let diff = 0; for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-    if (diff !== 0) return reply({ error: "Invalid payment signature" }, 400);
-  }
+  const a = new TextEncoder().encode(expected), b = new TextEncoder().encode(signature);
+  if (a.length !== b.length) return reply({ error: "Invalid payment signature" }, 400);
+  let diff = 0; for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  if (diff !== 0) return reply({ error: "Invalid payment signature" }, 400);
   const admin = createClient(url, service);
   const { data: order, error: orderError } = await admin.from("payment_orders").select("*").eq("provider_order_id", orderId).eq("user_id", user.id).single();
   if (orderError || !order) return reply({ error: "Payment order not found for this account" }, 404);
