@@ -2,27 +2,28 @@
 
 Global Ahirwar Samaj Matrimony & Community Platform — English primary, Hindi secondary.
 
-## Website preview
+## Live preview
+**Cloudflare Pages:** https://ahirwarsamaj.pages.dev
+
+The Cloudflare Pages project `ahirwarsamaj` is connected to this repository's `main` branch. Pushes to `main` trigger production deployments. No custom domain has been purchased yet.
+
+## Website pages
 - English: `index.html`
 - Hindi: `hi/index.html`
-- Auth: `auth.html`
-- Member dashboard: `dashboard.html`
-- Matrimony search: `search.html`
-- Membership: `membership.html`
-- Admin console: `admin.html`
-- Community directory, events, guides, FAQs and about pages are included.
+- Matrimony, About, FAQ, membership, directory, events, contact, blog and AI/developer integration pages.
+- Auth, member dashboard, profile search and restricted admin console are included in English and Hindi where applicable.
 
 ## Backend
-An existing Supabase project named `ahirwar-matrimony` was restored. Additive migrations create the new family-aware profile system, privacy controls, contact requests, moderation, community content and membership ledger while preserving existing legacy tables. Supabase public URL and publishable key are configured in `assets/js/supabase-config.js`; no secret key is committed.
+An existing Supabase project named `ahirwar-matrimony` was restored. Seven additive migrations create the new family-aware profile system, privacy controls, contact requests, moderation, community content and membership ledger while preserving existing legacy tables. Supabase public URL and publishable key are configured in `assets/js/supabase-config.js`; no service-role key or payment secret is committed.
 
 ## Payments
-Draft membership prices: Free ₹0, Silver ₹99/90 days, Gold ₹199/180 days, Platinum ₹399/365 days. Paid plans are fixed-term, one-time purchases, not automatic recurring debits. Razorpay checkout is not live. Secure Edge Function source is under `supabase/functions/`; configure provider secrets only in Supabase's secure secret store after merchant onboarding and testing.
+Draft membership prices: Free ₹0, Silver ₹99/90 days, Gold ₹199/180 days, Platinum ₹399/365 days. Paid plans are fixed-term, one-time purchases, not automatic recurring debits. Razorpay checkout is disabled. Secure Edge Function source is under `supabase/functions/`; configure provider secrets only in Supabase's secure secret store after merchant onboarding, test-mode verification and explicit launch approval.
 
-## Deployment
-GitHub Actions workflow `.github/workflows/deploy-pages.yml` validates pages and deploys to GitHub Pages. Enable Settings → Pages → GitHub Actions. Until a custom domain is purchased, use the GitHub Pages project URL.
+## Quality checks and security
+GitHub Actions workflow `.github/workflows/deploy-pages.yml` runs HTML metadata, language and local-link validation. Cloudflare Pages performs the actual deployment. `_headers` adds baseline browser security headers. Preview crawling is intentionally blocked by `robots.txt` and `noindex` tags until the custom domain is purchased.
 
 ## Setup
 See `docs/SETUP.md` and `docs/RAZORPAY_SETUP.md`.
 
 ## Important
-Sample profile imagery is design-only, not real members. No user data is seeded. Do not publish any matrimonial profile or photograph without informed consent. Never commit service-role keys, passwords, Razorpay secrets or other credentials.
+Sample profile cards are design placeholders, not real members. No user data is seeded. Do not publish any matrimonial profile or photograph without informed consent. Never commit service-role keys, passwords, Razorpay secrets or other credentials.
