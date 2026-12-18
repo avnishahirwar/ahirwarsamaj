@@ -27,6 +27,7 @@ test('location lookup has explicit manual-entry paths for unsupported or unavail
   assert.ok(source.includes('Not available for this region'));
   assert.ok(source.includes('setManualVisible(el.stateManual, true'));
   assert.ok(source.includes('setManualVisible(el.districtManual, true'));
+  assert.ok(source.includes("if (!visible) input.value = ''"), 'Changing country or region must clear stale manual values');
   assert.ok(source.includes('countryManual'));
   assert.ok(source.includes('admin2RegionManual'));
 });
