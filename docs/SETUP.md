@@ -72,4 +72,5 @@ Read `docs/RAZORPAY_SETUP.md`. Payment is not live. The deployed checkout functi
 - Use free hosting and service tiers. Do not create paid resources or incur recurring charges; domain registration is the only planned user expense.
 - Keep English as the primary language and Hindi as the secondary language. Use the same wine-and-gold `अ` emblem and Ahirwar Samaj wordmark across navigation, login and footer surfaces.
 - Location filters should support country → state/province/region → district/county where the source dataset has coverage, and permit manual entry when it does not.
+- The free geoBoundaries Open API supplies worldwide administrative-area suggestions without an API key. Attribute geoBoundaries and honour the licence shown for each country boundary; coverage and available hierarchy levels vary, so retain manual location entry as a fallback.
 - Proposed paid memberships remain fixed-term: Silver 30 days, Gold 60 days, Platinum 90 days. Free membership is always free. Current prices remain unchanged and payment processing stays disabled pending owner approval.
