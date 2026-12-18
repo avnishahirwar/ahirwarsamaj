@@ -22,6 +22,8 @@ jobs:
         run: node scripts/validate-site.mjs
       - name: Check global location helper JavaScript syntax
         run: node --check assets/js/location-hierarchy.js
+      - name: Check admin panel JavaScript syntax
+        run: node --check assets/js/admin-panel.js
       - name: Validate critical project files
         run: |
           test -s index.html
@@ -34,6 +36,10 @@ jobs:
           test -s search.html
           test -s membership.html
           test -s admin.html
+          test -s hi/admin.html
+          test -s assets/js/admin-panel.js
+          test -s docs/ADMIN_SETUP.md
+          test -s supabase/migrations/20261219120000_admin_staff_content_read_policies.sql
           test -s assets/js/location-hierarchy.js
           test -s supabase/migrations/202612190001_initial_schema.sql
           test -s supabase/migrations/202612190007_legacy_table_grants.sql
