@@ -16,7 +16,7 @@ test('geoBoundaries selector supports country, ADM1 and ADM2 with parent linking
   assert.ok(source.includes("level === 2"));
   assert.ok(source.includes("countrySelect.addEventListener('change'"));
   assert.ok(source.includes('stateSelect.addEventListener'));
-  assert.ok(source.includes('admin2_region'));
+  assert.ok(source.includes('admin2Region'));
 });
 
 test('location lookup has explicit manual-entry paths for unsupported or unavailable data', () => {
