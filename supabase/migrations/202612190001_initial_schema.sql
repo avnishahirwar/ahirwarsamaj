@@ -45,7 +45,7 @@ grant usage on schema private to authenticated;
 
 create or replace function private.is_staff()
 returns boolean language sql stable security definer set search_path = ''
-as $ select exists (select 1 from public.user_roles r where r.user_id = (select auth.uid()) and r.role in ('admin','moderator','support')); $;
+as $func$ select exists (select 1 from public.user_roles r where r.user_id = (select auth.uid()) and r.role in ('admin','moderator','support')); $func$;
 grant execute on function private.is_staff() to authenticated;
 revoke execute on function private.is_staff() from anon, public;
 
@@ -53,17 +53,18 @@ create policy "Creator and owner can read own profiles" on public.member_profile
 for select to authenticated using (created_by = (select auth.uid()) or profile_owner_id = (select auth.uid()) or private.is_staff());
 create policy "Creator can create profile with consent" on public.member_profiles
 for insert to authenticated with check (created_by = (select auth.uid()) and consent_confirmed_at is not null and status = 'pending');
-create or replace function public.prevent_member_status_self_approval()
+create or replace function private.prevent_member_status_self_approval()
 returns trigger language plpgsql security definer set search_path = ''
-as $ begin
+as $func$ begin
   if not private.is_staff() and new.status is distinct from old.status then
     raise exception 'Only authorised moderators can change profile publication status';
   end if;
   return new;
-end; $;
+end; $func$;
 drop trigger if exists member_profile_status_guard on public.member_profiles;
 create trigger member_profile_status_guard before update on public.member_profiles
-for each row execute function public.prevent_member_status_self_approval();
+for each row execute function private.prevent_member_status_self_approval();
+revoke execute on function private.prevent_member_status_self_approval() from public, anon, authenticated;
 
 create policy "Creator or owner can update own pending profiles" on public.member_profiles
 for update to authenticated using ((created_by = (select auth.uid()) or profile_owner_id = (select auth.uid())) and status in ('pending','published','paused'))
@@ -208,12 +209,13 @@ grant insert, select on public.reports to authenticated;
 create policy "Users can file a report" on public.reports for insert to authenticated with check (reporter_id = (select auth.uid()));
 create policy "Users can view their own reports" on public.reports for select to authenticated using (reporter_id = (select auth.uid()));
 
-create or replace function public.set_updated_at()
+create or replace function private.set_updated_at()
 returns trigger language plpgsql set search_path = ''
-as $$ begin new.updated_at = now(); return new; end; $$;
+as $func$ begin new.updated_at = now(); return new; end; $func$;
 drop trigger if exists member_profiles_updated_at on public.member_profiles;
 create trigger member_profiles_updated_at before update on public.member_profiles
-for each row execute function public.set_updated_at();
+for each row execute function private.set_updated_at();
+revoke execute on function private.set_updated_at() from public, anon, authenticated;
 
 -- Storage bucket is private: profile photos must be delivered through authenticated,
 -- consent-aware access. Create the bucket once and add object policies before enabling uploads.
