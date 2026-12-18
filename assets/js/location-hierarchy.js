@@ -1,0 +1,176 @@
+/* Free, on-demand worldwide administrative-area suggestions for Ahirwar Samaj.
+ * Data: geoBoundaries Open API. Coverage and local naming vary by country.
+ * Source: https://www.geoboundaries.org/api
+ * Keep every field editable so users can enter missing or locally preferred names.
+ */
+(() => {
+  "use strict";
+  const API = "https://www.geoboundaries.org/api/current/gbOpen";
+  const cache = new Map();
+  const $ = (id) => document.getElementById(id);
+  const clean = (value) => String(value || "").trim();
+  const key = (value) => clean(value).toLocaleLowerCase().replace(/[.\\s]+/g, " ");
+  const unique = (items) => [...new Set(items.map(clean).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+  async function json(url) {
+    if (!cache.has(url)) {
+      cache.set(url, fetch(url, { headers: { Accept: "application/json" }, cache: "force-cache" })
+        .then((response) => {
+          if (!response.ok) throw new Error("Location data is not available for this area.");
+          return response.json();
+        }).catch((error) => {
+          cache.delete(url);
+          throw error;
+        }));
+    }
+    return cache.get(url);
+  }
+
+  function entriesFor(data) {
+    return Array.isArray(data) ? data : (data ? [data] : []);
+  }
+
+  function namesFromGeoJson(data) {
+    const features = Array.isArray(data && data.features) ? data.features : [];
+    return features.map((feature) => feature && feature.properties ? feature.properties : {});
+  }
+
+  function addOptions(list, values) {
+    if (!list) return;
+    list.replaceChildren(...unique(values).map((value) => {
+      const option = document.createElement("option");
+      option.value = value;
+      return option;
+    }));
+  }
+
+  function setStatus(elements, message) {
+    elements.forEach((element) => {
+      if (element) element.textContent = message;
+    });
+  }
+
+  async function getCatalog() {
+    const data = await json(API + "/ALL/ADM0/");
+    return entriesFor(data)
+      .filter((item) => item && item.boundaryName && item.boundaryISO)
+      .sort((a, b) => a.boundaryName.localeCompare(b.boundaryName));
+  }
+
+  async function getLevel(iso, level) {
+    const metadata = entriesFor(await json(API + "/" + encodeURIComponent(iso) + "/" + level + "/"))[0];
+    if (!metadata) return { metadata: null, properties: [] };
+    const url = metadata.simplifiedGeometryGeoJSON || metadata.gjDownloadURL;
+    if (!url) return { metadata, properties: [] };
+    const geo = await json(url);
+    return { metadata, properties: namesFromGeoJson(geo) };
+  }
+
+  function attach(form) {
+    const country = form.querySelector('[data-location-level="country"]');
+    const region = form.querySelector('[data-location-level="region"]');
+    const district = form.querySelector('[data-location-level="district"]');
+    if (!country) return;
+
+    const countryList = $(country.getAttribute("list"));
+    const regionList = region ? $(region.getAttribute("list")) : null;
+    const districtList = district ? $(district.getAttribute("list")) : null;
+    const status = form.querySelector("[data-location-status]");
+    let catalog = null;
+    let regionProperties = [];
+    let districtProperties = [];
+
+    async function loadCountryCatalog() {
+      if (catalog) return catalog;
+      setStatus([status], "Loading worldwide country list…");
+      try {
+        catalog = await getCatalog();
+        addOptions(countryList, catalog.map((item) => item.boundaryName));
+        setStatus([status], "Country suggestions loaded. You can also type a country manually.");
+        return catalog;
+      } catch (error) {
+        setStatus([status], "Country suggestions are temporarily unavailable. Manual entry is still available.");
+        return [];
+      }
+    }
+
+    function selectedCountry() {
+      if (!catalog) return null;
+      const value = key(country.value);
+      return catalog.find((item) => key(item.boundaryName) === value ||
+        key(item.boundaryISO) === value) || null;
+    }
+
+    function refreshDistricts() {
+      if (!districtList) return;
+      const regionValue = key(region && region.value);
+      let properties = districtProperties;
+      if (regionValue) {
+        const matched = properties.filter((item) => {
+          const parentName = item.ADM1_NAME || item.ADM1_NAME_1 || item.admin1Name || item.shapeGroup;
+          return parentName && key(parentName) === regionValue;
+        });
+        if (matched.length) properties = matched;
+      }
+      const names = properties.map((item) => item.shapeName || item.NAME_2 || item.NAME_1 || item.name);
+      addOptions(districtList, names);
+    }
+
+    async function loadAdministrativeAreas(clearValues) {
+      if (clearValues) {
+        if (region) region.value = "";
+        if (district) district.value = "";
+      }
+      regionProperties = [];
+      districtProperties = [];
+      addOptions(regionList, []);
+      addOptions(districtList, []);
+      const catalogItems = await loadCountryCatalog();
+      const selected = selectedCountry();
+      if (!selected) {
+        setStatus([status], catalogItems.length
+          ? "Choose a country suggestion or enter a country name. You can type missing regions manually."
+          : "Enter the country, state/province and district manually.");
+        return;
+      }
+
+      setStatus([status], "Loading " + selected.boundaryName + " administrative areas…");
+      const [one, two] = await Promise.all([
+        getLevel(selected.boundaryISO, "ADM1").catch(() => ({ metadata: null, properties: [] })),
+        getLevel(selected.boundaryISO, "ADM2").catch(() => ({ metadata: null, properties: [] }))
+      ]);
+      regionProperties = one.properties;
+      districtProperties = two.properties;
+      const regionNames = regionProperties.map((item) => item.shapeName || item.NAME_1 || item.name);
+      addOptions(regionList, regionNames);
+      refreshDistricts();
+      const regionType = one.metadata && one.metadata.boundaryCanonical
+        ? one.metadata.boundaryCanonical.toLowerCase()
+        : "state / province / region";
+      const districtType = two.metadata && two.metadata.boundaryCanonical
+        ? two.metadata.boundaryCanonical.toLowerCase()
+        : "district / county / local area";
+      setStatus([status],
+        (regionNames.length ? regionNames.length + " " + regionType + " options" : "No first-level list") +
+        " · " + (districtProperties.length ? districtProperties.length + " " + districtType + " options" : "No second-level list") +
+        ". You can type any missing place manually. Data: geoBoundaries Open.");
+      if (region && region.value) refreshDistricts();
+    }
+
+    country.addEventListener("focus", loadCountryCatalog);
+    country.addEventListener("change", () => loadAdministrativeAreas(true));
+    country.addEventListener("blur", () => {
+      if (country.value && !catalog) loadCountryCatalog();
+    });
+    if (region) region.addEventListener("change", refreshDistricts);
+    if (region) region.addEventListener("input", refreshDistricts);
+
+    if (clean(country.value)) {
+      loadAdministrativeAreas(false);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("form").forEach(attach);
+  });
+})();
