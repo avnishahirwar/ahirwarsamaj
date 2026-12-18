@@ -19,5 +19,7 @@
   <url><loc>https://ahirwarsamaj.com/blog/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://ahirwarsamaj.com/hi/blog/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://ahirwarsamaj.com/ai-integrations.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ahirwarsamaj.com/location-data.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ahirwarsamaj.com/hi/location-data.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://ahirwarsamaj.com/llms.txt</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>
