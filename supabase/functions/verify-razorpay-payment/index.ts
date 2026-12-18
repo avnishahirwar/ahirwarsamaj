@@ -12,8 +12,9 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) return reply({ error: "Sign in required" }, 401);
   const url = Deno.env.get("SUPABASE_URL")!, anon = Deno.env.get("SUPABASE_ANON_KEY")!, service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const keyId = Deno.env.get("RAZORPAY_KEY_ID");
   const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
-  if (!keySecret) return reply({ error: "Payment verification is not configured" }, 503);
+  if (!keyId || !keySecret) return reply({ error: "Payment verification is not configured" }, 503);
   const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
   const { data: { user }, error: authError } = await userClient.auth.getUser();
   if (authError || !user) return reply({ error: "Invalid session" }, 401);
@@ -31,7 +32,7 @@ Deno.serve(async (req) => {
   if (orderError || !order) return reply({ error: "Payment order not found for this account" }, 404);
   if (order.status === "paid" && order.provider_payment_id !== paymentId) return reply({ error: "This order was already paid with a different payment reference" }, 409);
   const paymentResponse = await fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId), {
-    headers: { "Authorization": "Basic " + btoa(Deno.env.get("RAZORPAY_KEY_ID")! + ":" + keySecret) }
+    headers: { "Authorization": "Basic " + btoa(keyId + ":" + keySecret) }
   });
   const payment = await paymentResponse.json();
   if (!paymentResponse.ok || payment.order_id !== orderId || payment.amount !== order.amount_paise || payment.currency !== order.currency || !["authorized", "captured"].includes(payment.status)) {
