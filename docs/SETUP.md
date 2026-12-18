@@ -58,3 +58,10 @@ Read `docs/RAZORPAY_SETUP.md`. Payment is not live. The deployed checkout functi
 - Legacy users cannot directly create or edit subscription records; payment activation must happen through trusted server-side verification.
 - Public directory, event and story content must be reviewed before publication.
 - Supabase Security Advisor currently reports no issues; the seven RLS performance warnings and legacy security-definer function warning have been resolved.
+
+## Real-person photography and consent
+- Use actual photographs of real Ahirwar Samaj members/community participants only with informed, documented permission covering this website and the intended use.
+- Never use AI-generated faces or stock photographs as if they depict Ahirwar members, couples, families, or real member stories.
+- Do not expose matrimonial/profile photos or identifiable family/event photos without consent. Do not create or publish matrimonial profiles for anyone under 18.
+- Existing illustrative imagery must not be represented as a real member. Replace it only after approved photographs are supplied; preserve the surrounding layout and content.
+- Compress and size approved imagery for mobile and fast loading, and write accurate alt text without exposing private identifying details.
