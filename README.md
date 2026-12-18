@@ -27,3 +27,10 @@ See `docs/SETUP.md` and `docs/RAZORPAY_SETUP.md`.
 
 ## Important
 Sample profile cards are design placeholders, not real members. No user data is seeded. Do not publish any matrimonial profile or photograph without informed consent. Never commit service-role keys, passwords, Razorpay secrets or other credentials.
+
+## Real-person photography and consent
+- Use genuine photographs of real Ahirwar Samaj members/community participants only when the people depicted have given informed, documented permission for this website and the specific intended use.
+- Do not use AI-generated people, synthetic faces, or generic stock photography as if they were Ahirwar members, couples, families, or success stories.
+- Never publish a matrimonial profile photo, family photo, testimonial portrait, or identifiable event photo without the depicted person's permission. For minors, do not publish matrimonial profiles; obtain appropriate guardian consent before any separately approved community-event image.
+- Until approved real photographs are supplied, keep existing imagery clearly illustrative or use neutral design treatments. Do not invent member identities, testimonials, or success stories.
+- Optimise approved images for fast delivery (responsive dimensions, modern formats, compression) and provide accurate, non-identifying alt text where appropriate.
