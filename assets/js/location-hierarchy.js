@@ -105,15 +105,34 @@
       if (!districtList) return;
       const regionValue = key(region && region.value);
       let properties = districtProperties;
+      let linkedToSelectedRegion = false;
       if (regionValue) {
-        const matched = properties.filter((item) => {
-          const parentName = item.ADM1_NAME || item.ADM1_NAME_1 || item.admin1Name || item.shapeGroup;
-          return parentName && key(parentName) === regionValue;
+        const selectedRegion = regionProperties.find((item) => {
+          const name = item.shapeName || item.NAME_1 || item.name;
+          return name && key(name) === regionValue;
         });
-        if (matched.length) properties = matched;
+        const selectedRegionId = selectedRegion
+          ? clean(selectedRegion.shapeID || selectedRegion.ADM1_ID || selectedRegion.source_ADM1_ID)
+          : "";
+        const matched = properties.filter((item) => {
+          const parentName = item.ADM1_NAME || item.source_ADM1_NAME ||
+            item.ADM1_NAME_1 || item.admin1Name || item.shapeParentName;
+          const parentId = clean(item.ADM1_ID || item.source_ADM1_ID || item.shapeParent);
+          return (parentName && key(parentName) === regionValue) ||
+            (selectedRegionId && parentId && parentId === selectedRegionId);
+        });
+        if (matched.length) {
+          properties = matched;
+          linkedToSelectedRegion = true;
+        }
       }
       const names = properties.map((item) => item.shapeName || item.NAME_2 || item.NAME_1 || item.name);
       addOptions(districtList, names);
+      if (regionValue && districtProperties.length && !linkedToSelectedRegion) {
+        setStatus([status], "District-to-region links are unavailable in this country's boundary data. The district list remains unfiltered; you can type the exact district manually.");
+      } else if (regionValue && linkedToSelectedRegion) {
+        setStatus([status], "District suggestions are filtered for the selected region. You can type a missing district manually.");
+      }
     }
 
     async function loadAdministrativeAreas(clearValues) {
