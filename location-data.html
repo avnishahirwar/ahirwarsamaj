@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Worldwide Location Data | Ahirwar Samaj</title>
+<meta name="description" content="How Ahirwar Samaj uses open country, state, province and district data for worldwide matrimonial profile filters, including coverage, source and manual-entry limitations.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://ahirwarsamaj.com/location-data.html">
+<link rel="alternate" hreflang="en" href="https://ahirwarsamaj.com/location-data.html">
+<link rel="alternate" hreflang="hi" href="https://ahirwarsamaj.com/hi/location-data.html">
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf7f1;color:#302629;font:16px/1.75 system-ui,sans-serif}.wrap{max-width:900px;margin:38px auto;padding:0 20px}.panel{background:#fff;border:1px solid #eadfd4;border-radius:14px;padding:22px;margin:18px 0}h1,h2{color:#4c1f2b;font-family:Georgia,serif;line-height:1.25}.muted{color:#756b67;font-size:13px}a{color:#722f3d}.notice{background:#fff4e4;padding:14px;border-radius:10px}
+</style>
+</head><body><main class="wrap">
+<a class="as-brand" href="./"><img src="assets/ahirwar-samaj-logo.svg" width="38" height="38" alt="Ahirwar Samaj logo"><span class="as-brand-name">Ahirwar <span>Samaj</span></span></a>
+<h1>Worldwide location directory</h1>
+<p>Ahirwar Samaj is designed for members in India and around the world. Profile forms and member search can use a country → first-level administrative area → second-level administrative area → city flow.</p>
+<section class="panel"><h2>How the location filters work</h2><p>The selector uses the public geoBoundaries API with the open <code>gbOpen</code> release. It loads the country list first, then requests that country's available first-level (ADM1) and second-level (ADM2) administrative data only after a country or region is selected. This keeps the initial page lightweight and avoids a paid geocoding API.</p><p>Administrative names are country-specific. A first-level area may be a state, province, region, department, governorate or another local division. A second-level area may be a district, county, municipality or another local division.</p></section>
+<section class="panel"><h2>Coverage and manual entry</h2><p>Country and administrative boundary coverage is not identical everywhere. Some countries publish first-level areas but no reliable second-level list; some administrative divisions may not join cleanly to their parent records. When a level is missing or the free source is temporarily unavailable, the form allows manual entry instead of inventing a district list or blocking profile creation.</p><p>These are profile-discovery fields, not a postal-address validator, proof of residence or legal jurisdiction check. Members should enter the location they want to display and can update it later.</p></section>
+<section class="panel"><h2>Sources, attribution and licensing</h2><p>Location data are accessed through <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener noreferrer">geoBoundaries</a>. The geoBoundaries metadata provides country-specific source, administrative level, boundary year, license and source URL. These details vary by country and release; this website does not assume that every underlying source has the same license or update date.</p><p>Where a source, license or year is shown in the dataset metadata, retain the original attribution and follow its applicable license. Do not reuse boundary data outside its license terms.</p></section>
+<section class="panel"><h2>Privacy</h2><p>Only the selected place names and codes needed for matching are saved with a member profile. A location API request is made to obtain public geographic names; member names, email addresses, phone numbers, profile text, photographs and other personal data are not sent to geoBoundaries. Profile search remains restricted to signed-in members and published profiles under database access policies.</p></section>
+<p class="muted">Data source: <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener noreferrer">geoBoundaries</a> · English primary language · <a href="hi/location-data.html">हिन्दी में पढ़ें</a></p>
+</main></body></html>
