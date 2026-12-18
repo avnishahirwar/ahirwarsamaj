@@ -34,3 +34,8 @@ Sample profile cards are design placeholders, not real members. No user data is 
 - Never publish a matrimonial profile photo, family photo, testimonial portrait, or identifiable event photo without the depicted person's permission. For minors, do not publish matrimonial profiles; obtain appropriate guardian consent before any separately approved community-event image.
 - Until approved real photographs are supplied, keep existing imagery clearly illustrative or use neutral design treatments. Do not invent member identities, testimonials, or success stories.
 - Optimise approved images for fast delivery (responsive dimensions, modern formats, compression) and provide accurate, non-identifying alt text where appropriate.
+
+## Project separation and preservation rules
+- This website is a standalone project in `avnishahirwar/ahirwarsamaj`. Keep its source code, data, Supabase project, storage, domains, analytics and deployments separate from Friendly Calculator (`https://friendlycalculator.in`). Never merge, copy across, or point the two projects at one another's data or infrastructure.
+- Preserve existing pages, content and features. Do not delete, disable, overwrite or reorganise existing functionality without the owner's explicit approval; first explain the benefits and trade-offs.
+- Keep hosting and backend on free tiers. The user-authorised spend is the domain purchase only; do not enable paid products, subscriptions or add-ons without explicit approval.
