@@ -10,8 +10,8 @@ grant update (district) on public.member_profiles to authenticated;
 
 create or replace view public.public_member_profiles
 with (security_invoker = true) as
-select id, full_name, gender, age, marital_status, country, state_region, district,
-       city, education, occupation, about, photo_path, created_at
+select id, full_name, gender, age, marital_status, country, state_region,
+       city, education, occupation, about, photo_path, created_at, district
 from public.member_profiles
 where status = 'published' and visibility = 'members';
 
