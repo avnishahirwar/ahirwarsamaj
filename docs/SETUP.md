@@ -7,7 +7,7 @@
 - Existing Supabase project: `ahirwar-matrimony` (Free organization, restored and ACTIVE_HEALTHY).
 - Additive database migrations preserve the legacy `profiles`, `favorites`, and `subscriptions` tables.
 - Supabase Auth, RLS-protected family/self profiles, member-only search, contact requests, moderation, events, directory, reports and membership ledgers.
-- Razorpay Edge Function source is in GitHub; payment functions are not deployed or live until server-side merchant secrets are configured and tested.
+- Both Razorpay Edge Functions (`create-razorpay-order` and `verify-razorpay-payment`) are deployed with JWT verification required. Payment secrets are not configured, and the website payment feature flag remains false. No payments are accepted.
 - GitHub Actions runs static quality validation only. Cloudflare Pages handles automatic deployment from GitHub.
 
 ## Cloudflare Pages deployment
@@ -47,7 +47,7 @@ Email confirmation should remain enabled. SMS OTP is not configured; use email/p
 The public repository does not contain service-role credentials. Never paste service-role keys or Razorpay secrets into browser code, GitHub, chat, or documentation.
 
 ## Razorpay
-Read `docs/RAZORPAY_SETUP.md`. Payment is not live. The checkout UI calls authenticated server functions, and those functions require server-side Razorpay credentials and Supabase service credentials. Only configure them in the provider's secure Edge Function secret store. Complete merchant KYC, test mode, refund terms, support details, and owner review before live mode.
+Read `docs/RAZORPAY_SETUP.md`. Payment is not live. The deployed checkout functions require authenticated users plus server-side Razorpay credentials and Supabase service credentials. The frontend is explicitly disabled; no order can be created until secrets and the payment flag are deliberately configured. Only configure them in the provider's secure Edge Function secret store. Complete merchant KYC, test mode, refund terms, support details, and owner review before live mode.
 
 ## Security notes
 - Matrimonial profile search is authenticated-only.
