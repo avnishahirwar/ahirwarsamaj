@@ -7,11 +7,14 @@ Ahirwar Samaj is being developed as a community-first platform for respectful ma
 ## Main pages
 - https://ahirwarsamaj.com/ — English homepage
 - https://ahirwarsamaj.com/hi/ — Hindi homepage
-- https://ahirwarsamaj.com/matrimony.html — Matrimony information (planned)
+- https://ahirwarsamaj.com/matrimony.html — Ahirwar matrimony information
+- https://ahirwarsamaj.com/hi/matrimony.html — Hindi matrimony information
 - https://ahirwarsamaj.com/search.html — Member search interface (requires sign-in and backend configuration)
 - https://ahirwarsamaj.com/membership.html — Draft membership plans
 - https://ahirwarsamaj.com/directory.html — Community directory
+- https://ahirwarsamaj.com/hi/directory.html — Hindi community directory
 - https://ahirwarsamaj.com/events.html — Community events
+- https://ahirwarsamaj.com/hi/events.html — Hindi community events
 - https://ahirwarsamaj.com/blog/ — Educational guides
 - https://ahirwarsamaj.com/about.html — About
 - https://ahirwarsamaj.com/faq.html — FAQs
