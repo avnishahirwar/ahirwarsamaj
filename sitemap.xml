@@ -20,4 +20,11 @@
   <url><loc>https://ahirwarsamaj.com/hi/blog/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://ahirwarsamaj.com/ai-integrations.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://ahirwarsamaj.com/llms.txt</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://ahirwarsamaj.com/hi/ai-integrations.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ahirwarsamaj.com/privacy.html</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://ahirwarsamaj.com/hi/privacy.html</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://ahirwarsamaj.com/terms.html</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://ahirwarsamaj.com/hi/terms.html</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://ahirwarsamaj.com/refund.html</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://ahirwarsamaj.com/hi/refund.html</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
 </urlset>
