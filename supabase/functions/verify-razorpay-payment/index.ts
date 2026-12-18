@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
   const admin = createClient(url, service);
   const { data: order, error: orderError } = await admin.from("payment_orders").select("*").eq("provider_order_id", orderId).eq("user_id", user.id).single();
   if (orderError || !order) return reply({ error: "Payment order not found for this account" }, 404);
-  if (order.status === "paid") return reply({ verified: true, status: "already_processed" });
+  if (order.status === "paid" && order.provider_payment_id !== paymentId) return reply({ error: "This order was already paid with a different payment reference" }, 409);
   const paymentResponse = await fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId), {
     headers: { "Authorization": "Basic " + btoa(Deno.env.get("RAZORPAY_KEY_ID")! + ":" + keySecret) }
   });
