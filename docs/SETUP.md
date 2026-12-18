@@ -65,3 +65,11 @@ Read `docs/RAZORPAY_SETUP.md`. Payment is not live. The deployed checkout functi
 - Do not expose matrimonial/profile photos or identifiable family/event photos without consent. Do not create or publish matrimonial profiles for anyone under 18.
 - Existing illustrative imagery must not be represented as a real member. Replace it only after approved photographs are supplied; preserve the surrounding layout and content.
 - Compress and size approved imagery for mobile and fast loading, and write accurate alt text without exposing private identifying details.
+
+## Project separation, cost and change approval
+- Treat `avnishahirwar/ahirwarsamaj` as an independent website. Do not merge or share its code, database, storage, analytics, deployment or domains with Friendly Calculator (`https://friendlycalculator.in`).
+- Preserve existing work. No removal, destructive change, feature disablement or reorganisation without the owner's explicit approval after explaining benefits and consequences.
+- Use free hosting and service tiers. Do not create paid resources or incur recurring charges; domain registration is the only planned user expense.
+- Keep English as the primary language and Hindi as the secondary language. Use the same wine-and-gold `अ` emblem and Ahirwar Samaj wordmark across navigation, login and footer surfaces.
+- Location filters should support country → state/province/region → district/county where the source dataset has coverage, and permit manual entry when it does not.
+- Proposed paid memberships remain fixed-term: Silver 30 days, Gold 60 days, Platinum 90 days. Free membership is always free. Current prices remain unchanged and payment processing stays disabled pending owner approval.
