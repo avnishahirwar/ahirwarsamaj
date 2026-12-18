@@ -13,6 +13,7 @@
 2. Set Build and deployment source to **GitHub Actions**.
 3. The workflow `.github/workflows/deploy-pages.yml` validates the static site then deploys it.
 4. Preview URL will be `https://avnishahirwar.github.io/ahirwarsamaj/` after a successful deployment.
+5. If no deployment starts automatically, open the Actions tab → Deploy Ahirwar Samaj to GitHub Pages → Run workflow → select `main` → Run workflow. Confirm both build and deploy jobs succeed before sharing the preview URL.
 5. The temporary GitHub Pages preview is intentionally blocked from search indexing by robots.txt and noindex tags. This avoids indexing the project URL before the real domain exists.
 6. Do not add a CNAME until the owner purchases the domain and updates DNS. The current canonical metadata uses the intended future domain and must be verified when it is owned and pointed correctly. At domain launch, remove temporary noindex tags, allow crawling in robots.txt, and verify the sitemap/canonical URLs.
 
