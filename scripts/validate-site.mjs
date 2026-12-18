@@ -26,7 +26,8 @@ for (const file of htmlFiles) {
   for (const ref of refs) {
     if (/^(https?:|mailto:|tel:|data:|javascript:|\/\/)/i.test(ref)) continue;
     const clean = decodeURIComponent(ref.split('?')[0]);
-    // Root-relative paths resolve from the deployed site root, not the runner's filesystem root.\n    const target = ref.startsWith('/') ? path.resolve(root, '.' + clean) : path.resolve(path.dirname(file), clean);
+    // Root-relative paths resolve from the deployed site root, not the runner's filesystem root.
+    const target = ref.startsWith('/') ? path.resolve(root, '.' + clean) : path.resolve(path.dirname(file), clean);
     const candidates = [target, path.join(target, 'index.html')];
     if (!candidates.some(candidate => candidate.startsWith(root + path.sep) && fs.existsSync(candidate))) {
       errors.push(rel + ': missing local asset/link ' + ref);
