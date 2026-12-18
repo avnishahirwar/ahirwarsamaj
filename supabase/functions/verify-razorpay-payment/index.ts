@@ -30,7 +30,10 @@ Deno.serve(async (req) => {
   const admin = createClient(url, service);
   const { data: order, error: orderError } = await admin.from("payment_orders").select("*").eq("provider_order_id", orderId).eq("user_id", user.id).single();
   if (orderError || !order) return reply({ error: "Payment order not found for this account" }, 404);
-  if (order.status === "paid" && order.provider_payment_id !== paymentId) return reply({ error: "This order was already paid with a different payment reference" }, 409);
+  if (order.status === "paid") {
+    if (order.provider_payment_id === paymentId) return reply({ verified: true, status: "already_processed" });
+    return reply({ error: "This order was already paid with a different payment reference" }, 409);
+  }
   const paymentResponse = await fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId), {
     headers: { "Authorization": "Basic " + btoa(keyId + ":" + keySecret) }
   });
@@ -40,18 +43,32 @@ Deno.serve(async (req) => {
   }
   if (payment.status === "authorized") {
     const capture = await fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId) + "/capture", {
-      method: "POST", headers: { "Authorization": "Basic " + btoa(Deno.env.get("RAZORPAY_KEY_ID")! + ":" + keySecret), "Content-Type": "application/json" },
+      method: "POST", headers: { "Authorization": "Basic " + btoa(keyId + ":" + keySecret), "Content-Type": "application/json" },
       body: JSON.stringify({ amount: order.amount_paise, currency: order.currency })
     });
     if (!capture.ok) return reply({ error: "Payment authorization succeeded but capture is pending. Contact support before retrying." }, 409);
   }
-  const { error: updateError } = await admin.from("payment_orders").update({ status: "paid", provider_payment_id: paymentId, paid_at: new Date().toISOString() }).eq("id", order.id).eq("status", "created");
+  const { data: updated, error: updateError } = await admin.from("payment_orders")
+    .update({ status: "paid", provider_payment_id: paymentId, paid_at: new Date().toISOString() })
+    .eq("id", order.id).eq("status", "created").select("id").maybeSingle();
   if (updateError) return reply({ error: "Payment verified but membership update needs support review" }, 500);
-  const duration = order.plan_code === "silver" ? 90 : order.plan_code === "gold" ? 180 : 365;
-  const { error: membershipError } = await admin.from("memberships").insert({
+  if (!updated) {
+    const { data: latest } = await admin.from("payment_orders").select("status,provider_payment_id").eq("id", order.id).single();
+    if (latest?.status === "paid" && latest.provider_payment_id === paymentId) {
+      // Another concurrent verification request already recorded this same payment.
+    } else {
+      return reply({ error: "Payment was verified but order status changed; support review is required" }, 409);
+    }
+  }
+  const { data: plan, error: planError } = await admin.from("membership_plans")
+    .select("duration_days").eq("code", order.plan_code).single();
+  if (planError || !plan) return reply({ error: "Payment received; membership activation needs support review" }, 202);
+  const start = new Date();
+  const end = new Date(start.getTime() + plan.duration_days * 86400000);
+  const { error: membershipError } = await admin.from("memberships").upsert({
     user_id: user.id, plan_code: order.plan_code, payment_order_id: order.id,
-    starts_at: new Date().toISOString(), ends_at: new Date(Date.now() + duration * 86400000).toISOString(), status: "active"
-  });
+    starts_at: start.toISOString(), ends_at: end.toISOString(), status: "active"
+  }, { onConflict: "payment_order_id", ignoreDuplicates: true });
   if (membershipError) return reply({ error: "Payment received; membership activation is under review" }, 202);
   return reply({ verified: true, status: "paid" });
 });
