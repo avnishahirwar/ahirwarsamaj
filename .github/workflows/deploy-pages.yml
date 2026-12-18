@@ -39,6 +39,9 @@ jobs:
           test -s hi/admin.html
           test -s assets/js/admin-panel.js
           test -s docs/ADMIN_SETUP.md
+          test -s supabase/functions/admin-user-directory/index.ts
+          test -s supabase/migrations/20261219123000_admin_operational_console_access.sql
+          test -s supabase/migrations/20261219124000_authenticated_member_profile_select_grant.sql
           test -s supabase/migrations/20261219120000_admin_staff_content_read_policies.sql
           test -s assets/js/location-hierarchy.js
           test -s supabase/migrations/202612190001_initial_schema.sql
