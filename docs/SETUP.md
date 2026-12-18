@@ -7,6 +7,9 @@
 - Existing Supabase project: `ahirwar-matrimony` (Free organization, restored and ACTIVE_HEALTHY).
 - Additive database migrations preserve the legacy `profiles`, `favorites`, and `subscriptions` tables.
 - Supabase Auth, RLS-protected family/self profiles, member-only search, contact requests, moderation, events, directory, reports and membership ledgers.
+- Nine additive migrations preserve the legacy tables and provide family/self profiles, privacy controls and membership ledgers. `member_profiles` includes nullable `country_iso3`, `admin1_code`, `admin2_region` and `admin2_code` fields; `public_member_profiles` remains a `security_invoker` view for authenticated members only.
+- Global location filters load geoBoundaries country/ADM1/ADM2 data on demand. Country names and administrative levels vary; manual entry is provided when a source level is missing. See `docs/GLOBAL-LOCATION-DATA.md` and the English/Hindi location-data pages.
+- Proposed fixed-term plans now use Silver 30 days, Gold 60 days and Platinum 90 days. Free remains ₹0 and recurring auto-renewal is not used.
 - Both Razorpay Edge Functions (`create-razorpay-order` and `verify-razorpay-payment`) are deployed with JWT verification required. Payment secrets are not configured, and the website payment feature flag remains false. No payments are accepted.
 - GitHub Actions runs static quality validation only. Cloudflare Pages handles automatic deployment from GitHub.
 
