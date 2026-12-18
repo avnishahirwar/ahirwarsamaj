@@ -47,6 +47,18 @@ create policy "Creator and owner can read own profiles" on public.member_profile
 for select to authenticated using (created_by = (select auth.uid()) or profile_owner_id = (select auth.uid()) or public.is_staff());
 create policy "Creator can create profile with consent" on public.member_profiles
 for insert to authenticated with check (created_by = (select auth.uid()) and consent_confirmed_at is not null and status = 'pending');
+create or replace function public.prevent_member_status_self_approval()
+returns trigger language plpgsql security definer set search_path = ''
+as $ begin
+  if not public.is_staff() and new.status is distinct from old.status then
+    raise exception 'Only authorised moderators can change profile publication status';
+  end if;
+  return new;
+end; $;
+drop trigger if exists member_profile_status_guard on public.member_profiles;
+create trigger member_profile_status_guard before update on public.member_profiles
+for each row execute function public.prevent_member_status_self_approval();
+
 create policy "Creator or owner can update own pending profiles" on public.member_profiles
 for update to authenticated using ((created_by = (select auth.uid()) or profile_owner_id = (select auth.uid())) and status in ('pending','published','paused'))
 with check (created_by = (select auth.uid()) or profile_owner_id = (select auth.uid()));
@@ -72,7 +84,8 @@ create table if not exists public.contact_requests (
   unique(requester_id, profile_id)
 );
 alter table public.contact_requests enable row level security;
-grant select, insert, update on public.contact_requests to authenticated;
+grant select, insert on public.contact_requests to authenticated;
+grant update (status) on public.contact_requests to authenticated;
 create policy "Participants can read contact requests" on public.contact_requests for select to authenticated
 using (requester_id = (select auth.uid()) or exists (select 1 from public.member_profiles p where p.id = profile_id and (p.created_by = (select auth.uid()) or p.profile_owner_id = (select auth.uid()))));
 create policy "Members can request contact" on public.contact_requests for insert to authenticated
