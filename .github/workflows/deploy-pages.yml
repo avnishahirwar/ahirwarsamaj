@@ -38,3 +38,4 @@ jobs:
           test -s supabase/migrations/202612190001_initial_schema.sql
           test -s supabase/migrations/202612190007_legacy_table_grants.sql
           test -s supabase/migrations/202612190009_global_location_and_short_memberships.sql
+          test -s supabase/migrations/202612190010_add_district_to_member_profiles.sql
