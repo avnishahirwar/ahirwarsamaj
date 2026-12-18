@@ -26,6 +26,11 @@ Draft membership prices: Free ₹0, Silver ₹99/30 days, Gold ₹199/60 days, P
 ## Quality checks and security
 GitHub Actions workflow `.github/workflows/deploy-pages.yml` runs HTML metadata, language and local-link validation. Cloudflare Pages performs the actual deployment. `_headers` adds baseline browser security headers. Preview crawling is intentionally blocked by `robots.txt` and `noindex` tags until the custom domain is purchased.
 
+## Product and policy notes
+- `docs/GLOBAL-LOCATION-DATA.md` documents the free geoBoundaries source, country-dependent ADM1/ADM2 coverage and manual fallback.
+- `docs/COMPETITOR-BENCHMARK.md` records an initial sample benchmark of leading matrimonial products. It is not a completed 1,000-site audit.
+- `docs/ADSENSE-READINESS.md` documents the privacy-first ad placement plan and sensitive-data restrictions.
+
 ## Setup
 See `docs/SETUP.md` and `docs/RAZORPAY_SETUP.md`.
 
