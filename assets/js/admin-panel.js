@@ -2,7 +2,7 @@
 'use strict';
 const hi=document.documentElement.lang==='hi',$=id=>document.getElementById(id),cfg=window.AHIRWAR_SUPABASE||{};
 const T=hi?{checking:'सुरक्षित लॉगिन जाँचा जा रहा है…',config:'बैकएंड कॉन्फ़िगरेशन उपलब्ध नहीं है।',login:'कृपया लॉगिन करें।',denied:'इस खाते को Admin या Moderator अनुमति नहीं है।',roleError:'भूमिका सत्यापित नहीं हुई।',profiles:'प्रोफाइल',pending:'लंबित समीक्षा',reports:'खुली रिपोर्ट',events:'प्रकाशित कार्यक्रम',directory:'प्रकाशित सूचियाँ',stories:'प्रकाशित कहानियाँ',empty:'कोई रिकॉर्ड नहीं मिला।',approve:'स्वीकृत करें',reject:'अस्वीकृत करें',pause:'रोकें',reopen:'दोबारा समीक्षा',publish:'प्रकाशित करें',unpublish:'अप्रकाशित करें',edit:'संपादित करें',all:'सभी',updated:'स्थिति अपडेट हुई।',noUpdate:'कोई रिकॉर्ड अपडेट नहीं हुआ।',payments:'भुगतान सुविधा बंद है। कोई Checkout नहीं होगा।',plansNote:'योजनाएँ केवल देखने के लिए हैं; कीमत नहीं बदलेगी।',consent:'प्रकाशन के लिए स्पष्ट दर्ज सहमति आवश्यक है।',draft:'ड्राफ्ट',published:'प्रकाशित',open:'नई',reviewing:'समीक्षा में',resolved:'हल',dismissed:'बंद'}:{checking:'Verifying secure sign-in…',config:'Backend configuration is unavailable.',login:'Please sign in to continue.',denied:'This account does not have Admin or Moderator permission.',roleError:'Your role could not be verified.',profiles:'Profiles',pending:'Pending review',reports:'Open reports',events:'Published events',directory:'Published listings',stories:'Published stories',empty:'No records found.',approve:'Approve',reject:'Reject',pause:'Pause',reopen:'Reopen review',publish:'Publish',unpublish:'Unpublish',edit:'Edit',all:'All',updated:'Status updated.',noUpdate:'No record was updated.',payments:'Payments are disabled. No checkout is available.',plansNote:'Plans are read-only here; prices are unchanged.',consent:'Explicit documented consent is required before publication.',draft:'Draft',published:'Published',open:'Open',reviewing:'Reviewing',resolved:'Resolved',dismissed:'Dismissed'};
-let db,user,currentRole=null,profiles=[];
+let db,user,currentRole=null,profiles=[],accountPage=0,accountHasMore=false;
 function n(t,c,s){const x=document.createElement(t);if(c)x.className=c;if(s!==undefined)x.textContent=String(s);return x}
 function clear(x){x.replaceChildren()}
 function toast(s,bad=false){$('toast').textContent=s;$('toast').className=bad?'toast error':'toast';$('toast').hidden=false}
@@ -23,7 +23,7 @@ function edit(k,r){$(k+'Id').value=r.id;const fields=k==='event'?{Title:'title',
 async function loadEvents(){await listing('community_events','eventsList','eventsStatus','id,title,slug,summary,location,starts_at,language,published,created_at',r=>card(r.title,[r.location,date(r.starts_at),r.summary].filter(Boolean).join(' · '),r.published?'published':'draft',[button(T.edit,()=>edit('event',r),true),button(r.published?T.unpublish:T.publish,()=>update('community_events',r.id,{published:!r.published},loadEvents))]))}
 async function loadDirectory(){await listing('community_directory','directoryList','directoryStatus','id,name,category,country,region,city,website,description,verified,published,created_at',r=>card(r.name,[r.category,r.city,r.region,r.country,r.verified?'Verified':''].filter(Boolean).join(' · '),r.published?'published':'draft',[button(T.edit,()=>edit('directory',r),true),button(r.published?T.unpublish:T.publish,()=>update('community_directory',r.id,{published:!r.published},loadDirectory))]))}
 async function loadStories(){await listing('stories','storiesList','storiesStatus','id,title,slug,story,consent_confirmed,published,language,created_at',r=>card(r.title,[r.language,r.consent_confirmed?'Consent recorded':'Consent missing',date(r.created_at),(r.story||'').slice(0,150)].join(' · '),r.published?'published':'draft',[button(T.edit,()=>edit('story',r),true),button(r.published?T.unpublish:T.publish,()=>{if(!r.consent_confirmed&&!r.published){toast(T.consent,true);return}update('stories',r.id,{published:!r.published},loadStories)})]))}
-async function loadPlans(){const {data,error}=await db.from('membership_plans').select('code,name,amount_paise,duration_days,active').order('amount_paise');clear($('plansList'));clear($('overviewPlans'));if(error){$('plansStatus').textContent=error.message;return}const rows=data||[];$('plansStatus').textContent=rows.length+' plans';if(!rows.length){empty($('plansList'));empty($('overviewPlans'));return}rows.forEach(p=>{const detail='₹'+(p.amount_paise/100).toLocaleString('en-IN')+' · '+p.duration_days+' days · '+p.code,actions=[];if(currentRole==='admin'){actions.push(button(T.edit,()=>editPlan(p),true));actions.push(button(p.active?'Deactivate':'Activate',()=>update('membership_plans',p.code,{active:!p.active},loadPlans)));} $('plansList').append(card(p.name,detail,p.active?'published':'paused',actions));if(p.active)$('overviewPlans').append(card(p.name,detail,'published'));})}
+async function loadPlans(){const {data,error}=await db.from('membership_plans').select('code,name,amount_paise,duration_days,active').order('amount_paise');clear($('plansList'));clear($('overviewPlans'));if(error){$('plansStatus').textContent=error.message;return}const rows=data||[];$('plansStatus').textContent=rows.length+' plans';if(!rows.length){empty($('plansList'));empty($('overviewPlans'));return}rows.forEach(p=>{const detail='₹'+(p.amount_paise/100).toLocaleString('en-IN')+' · '+p.duration_days+' days · '+p.code,actions=[];if(currentRole==='admin'){actions.push(button(T.edit,()=>editPlan(p),true));actions.push(button(p.active?T.deactivate:T.activate,()=>togglePlan(p)));} $('plansList').append(card(p.name,detail,p.active?'published':'paused',actions));if(p.active)$('overviewPlans').append(card(p.name,detail,'published'));})}
 function reset(k){$(k+'Form').reset();$(k+'Id').value='';$(k+'FormHeading').textContent=hi?'नया रिकॉर्ड बनाएँ':'Create new item';$(k+'Cancel').hidden=true;if(k==='story')$('storyPublished').disabled=false}
 async function save(table,k,p){try{const id=$(k+'Id').value,q=id?db.from(table).update(p).eq('id',id).select('id').maybeSingle():db.from(table).insert(p).select('id').single(),{data,error}=await q;if(error)throw error;if(!data)throw new Error(T.noUpdate);reset(k);toast(hi?'सफलतापूर्वक सेव हुआ।':'Saved successfully.');await ({event:loadEvents,directory:loadDirectory,story:loadStories})[k]();await metrics()}catch(e){toast(e.message||T.noUpdate,true)}}
 async function refresh(){toast(hi?'जानकारी रीफ्रेश हो रही है…':'Refreshing…');await Promise.all([metrics(),loadProfiles(),loadReports(),loadEvents(),loadDirectory(),loadStories(),loadPlans(),loadExtraModules()]);toast(hi?'डैशबोर्ड रीफ्रेश हो गया।':'Dashboard refreshed.')}
@@ -40,7 +40,7 @@ Object.assign(T,hi?{
   savePlan:'योजना सेव करें',cancelPlan:'रद्द करें',contactMessage:'संदेश',
   pageDirectory:'वेबसाइट के पेज नीचे दिए गए हैं। इन्हें अलग टैब में खोलकर समीक्षा करें।',
   privateActivity:'सदस्यों की पसंदीदा प्रोफाइल जैसी निजी गतिविधि इस पैनल में नहीं दिखाई जाती।',
-  planUpdated:'योजना अपडेट हुई।',staffUpdated:'स्टाफ भूमिका अपडेट हुई।',roleSelf:'अपनी भूमिका बदलना मना है।'
+  planUpdated:'योजना अपडेट हुई।',staffUpdated:'स्टाफ भूमिका अपडेट हुई।',roleSelf:'अपनी भूमिका बदलना मना है।',failed:'बदलाव सेव नहीं हुआ।',activate:'सक्रिय करें',deactivate:'निष्क्रिय करें'
 }:{
   moduleContacts:'Contact requests',moduleMemberships:'Membership ledger',modulePayments:'Payment records',
   moduleLegacy:'Legacy member records',moduleLegacySubs:'Legacy subscriptions',moduleStaff:'Staff access',
@@ -52,7 +52,7 @@ Object.assign(T,hi?{
   savePlan:'Save plan',cancelPlan:'Cancel',contactMessage:'Message',
   pageDirectory:'Website pages are listed below. Open them in a new tab for review.',
   privateActivity:'Private member activity such as favourites is intentionally not displayed here.',
-  planUpdated:'Membership plan updated.',staffUpdated:'Staff role updated.',roleSelf:'Changing your own role is not allowed.'
+  planUpdated:'Membership plan updated.',staffUpdated:'Staff role updated.',roleSelf:'Changing your own role is not allowed.',failed:'The change could not be saved.',activate:'Activate',deactivate:'Deactivate'
 });
 const extraPanels={};
 function makeExtraPanel(id,title,description){
@@ -85,6 +85,7 @@ function addPlanEditor(){
   actions.append(save,cancel);form.append(actions);form.onsubmit=savePlan;box.append(form);
   const notice=host.querySelector('.notice');if(notice)host.insertBefore(box,notice);else host.prepend(box);
 }
+async function togglePlan(p){try{const {data,error}=await db.from('membership_plans').update({active:!p.active}).eq('code',p.code).select('code').maybeSingle();if(error)throw error;if(!data)throw new Error(T.noUpdate);toast(T.planUpdated);await loadPlans();}catch(e){toast(e.message||T.failed,true)}}
 function editPlan(p){
   addPlanEditor();$('planCode').value=p.code;$('planName').value=p.name;$('planPrice').value=String(p.amount_paise/100);
   $('planDays').value=String(p.duration_days);$('planActive').checked=!!p.active;$('planEditor').hidden=false;
@@ -228,18 +229,23 @@ function addStaffForm(){
   };
   box.append(form);x.body.insertBefore(box,x.list);
 }
-async function loadMemberAccounts(){
+async function loadMemberAccounts(reset=true){
   if(!extraPanels.memberAccounts)return;
-  const x=extraPanels.memberAccounts;clear(x.list);x.status.textContent=hi?'खाते लोड हो रहे हैं…':'Loading account records…';
+  const x=extraPanels.memberAccounts;
+  if(reset){accountPage=0;accountHasMore=false;clear(x.list);x.status.textContent=hi?'खाते लोड हो रहे हैं…':'Loading account records…';}
   try{
-    const {data,error}=await db.functions.invoke('admin-user-directory',{method:'GET'});
+    const nextPage=accountPage+1;
+    const {data,error}=await db.functions.invoke('admin-user-directory',{body:{page:nextPage,perPage:100}});
     if(error)throw error;
-    const rows=data?.users||[];x.status.textContent=rows.length+' accounts';
-    if(!rows.length){empty(x.list);return;}
+    const rows=data?.users||[];accountPage=data?.page||nextPage;accountHasMore=!!data?.hasMore;
+    if(reset&&!rows.length){x.status.textContent=hi?'कोई खाता नहीं मिला।':'No accounts found.';empty(x.list);return;}
+    x.status.textContent=hi?(accountPage+' पेज · '+(x.list.children.length+rows.length)+' खाते'):(accountPage+' page · '+(x.list.children.length+rows.length)+' accounts');
     rows.forEach(r=>x.list.append(card(r.email||r.id,
-      (hi?'बनाया गया: ':'Created: ')+date(r.created_at)+' · '+(hi?'अंतिम लॉगिन: ':'Last login: ')+date(r.last_sign_in_at),
-      r.email_confirmed_at?'published':'pending')));
-  }catch(e){x.status.textContent=e.message||T.accountUnavailable;empty(x.list);}
+      (hi?'User ID: ':'User ID: ')+r.id+' · '+(hi?'बनाया गया: ':'Created: ')+date(r.created_at)+' · '+(hi?'अंतिम लॉगिन: ':'Last login: ')+date(r.last_sign_in_at),
+      r.banned_until?'paused':r.email_confirmed_at?'published':'pending')));
+    if(x.loadMore)x.loadMore.remove();
+    if(accountHasMore){const b=button(hi?'अधिक खाते लोड करें':'Load more accounts',()=>loadMemberAccounts(false),true);b.id='accountsLoadMore';x.loadMore=b;x.body.append(b);}
+  }catch(e){x.status.textContent=e.message||T.accountUnavailable;if(reset)empty(x.list);}
 }
 async function loadExtraModules(){
   const jobs=[loadContactRequests(),loadMembershipLedger(),loadPaymentLedger(),loadLegacyProfiles(),loadLegacySubscriptions(),loadStaffRoles(),loadMemberAccounts()];
