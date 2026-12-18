@@ -1,10 +1,14 @@
 /* Global location selector using geoBoundaries public administrative metadata.
-   Data are loaded only when a country is selected; no paid geocoding API is used.
-   Per-country sources, administrative labels and available levels can differ. */
+   Data are fetched only after a visitor opens a country field. No paid geocoding API.
+   Country/ADM1/ADM2 coverage and labels vary by country; manual entry is always a fallback. */
 (() => {
   'use strict';
   const API = 'https://www.geoboundaries.org/api/current/gbOpen';
   const memo = new Map();
+  const hi = document.documentElement.lang.toLowerCase().startsWith('hi');
+  const t = (en, hindi) => hi ? hindi : en;
+  const fallbackStateLabel = t('State / province / region', 'राज्य / प्रांत / क्षेत्र');
+  const fallbackDistrictLabel = t('District / county / local area', 'जिला / काउंटी / स्थानीय क्षेत्र');
 
   async function fetchJson(url) {
     if (memo.has(url)) return memo.get(url);
@@ -13,7 +17,7 @@
       credentials: 'omit',
       headers: { Accept: 'application/json' }
     }).then(response => {
-      if (!response.ok) throw new Error('Location source returned HTTP ' + response.status);
+      if (!response.ok) throw new Error('HTTP ' + response.status);
       return response.json();
     }).catch(error => {
       memo.delete(url);
@@ -93,7 +97,29 @@
   function labelFor(meta, fallback) {
     const label = meta && typeof meta.boundaryCanonical === 'string'
       ? meta.boundaryCanonical.trim() : '';
-    return label || fallback;
+    if (!label) return fallback;
+    if (!hi) return label;
+    const map = {
+      states: 'राज्य',
+      state: 'राज्य',
+      provinces: 'प्रांत',
+      province: 'प्रांत',
+      regions: 'क्षेत्र',
+      region: 'क्षेत्र',
+      districts: 'जिले',
+      district: 'जिला',
+      counties: 'काउंटी',
+      county: 'काउंटी',
+      departments: 'विभाग',
+      department: 'विभाग',
+      governorates: 'गवर्नरेट',
+      governorate: 'गवर्नरेट',
+      municipalities: 'नगरपालिकाएँ',
+      municipality: 'नगरपालिका',
+      parishes: 'परगने',
+      parish: 'परगना'
+    };
+    return map[label.toLowerCase()] || label;
   }
 
   async function bind(options) {
@@ -128,8 +154,8 @@
     function resetState(placeholder) {
       selectedState = null;
       selectedDistrict = null;
-      setOptions(stateSelect, [], placeholder || 'Choose a country first');
-      setOptions(districtSelect, [], 'Choose a state or region first');
+      setOptions(stateSelect, [], placeholder || t('Choose a country first', 'पहले देश चुनें'));
+      setOptions(districtSelect, [], t('Choose a state or region first', 'पहले राज्य या क्षेत्र चुनें'));
       stateSelect.disabled = true;
       districtSelect.disabled = true;
       setManualVisible(el.stateManual, false);
@@ -142,11 +168,11 @@
       selectedState = stateOption && stateOption.value
         ? { id: stateOption.value, name: stateOption.dataset.name || stateOption.textContent }
         : null;
-      setOptions(districtSelect, [], 'Loading local areas…');
+      setOptions(districtSelect, [], t('Loading districts…', 'जिले लोड हो रहे हैं…'));
       districtSelect.disabled = true;
       setManualVisible(el.districtManual, false);
       if (!selectedCountry || !selectedState) {
-        setOptions(districtSelect, [], 'Choose a state or region first');
+        setOptions(districtSelect, [], t('Choose a state or region first', 'पहले राज्य या क्षेत्र चुनें'));
         return;
       }
       try {
@@ -157,20 +183,29 @@
             : item.parentName && item.parentName.toLocaleLowerCase() === selectedState.name.toLocaleLowerCase()
         );
         if (linked.length) {
-          setOptions(districtSelect, linked, 'Choose ' + labelFor(layer.meta, 'district / county'));
+          setOptions(districtSelect, linked, t('Choose ', 'चुनें ') + labelFor(layer.meta, fallbackDistrictLabel));
           districtSelect.disabled = false;
           if (el.districtLabel) el.districtLabel.textContent =
-            labelFor(layer.meta, 'District / county / local area');
-          say('Location names are supplied by geoBoundaries. Local source, year and administrative labels vary by country.');
+            labelFor(layer.meta, fallbackDistrictLabel);
+          say(t(
+            'Administrative names are provided by geoBoundaries; sources and reference years vary by country.',
+            'प्रशासनिक स्थानों के नाम geoBoundaries से लिए गए हैं; स्रोत और संदर्भ-वर्ष देश के अनुसार बदलते हैं।'
+          ));
         } else {
-          setOptions(districtSelect, [], 'Not available for this region');
-          setManualVisible(el.districtManual, true, 'Enter district / county / local area');
-          say('The selected country or region has no linked second-level data in the current source. You can enter the local area manually.');
+          setOptions(districtSelect, [], t('Not available for this region', 'इस क्षेत्र के लिए डेटा उपलब्ध नहीं'));
+          setManualVisible(el.districtManual, true, t('Enter district / county / local area', 'जिला / काउंटी / स्थानीय क्षेत्र लिखें'));
+          say(t(
+            'Second-level data is not available or could not be linked to this region. Manual entry remains available.',
+            'दूसरे स्तर का डेटा उपलब्ध नहीं है या इस क्षेत्र से जोड़ा नहीं जा सका। आप स्थान स्वयं लिख सकते हैं।'
+          ));
         }
       } catch (error) {
-        setOptions(districtSelect, [], 'Manual entry available');
-        setManualVisible(el.districtManual, true, 'Enter district / county / local area');
-        say('The location directory is temporarily unavailable. Manual entry remains available; profile saving is not blocked.');
+        setOptions(districtSelect, [], t('Manual entry available', 'स्वयं लिख सकते हैं'));
+        setManualVisible(el.districtManual, true, t('Enter district / county / local area', 'जिला / काउंटी / स्थानीय क्षेत्र लिखें'));
+        say(t(
+          'The location directory is temporarily unavailable. Manual entry remains available; profile saving is not blocked.',
+          'स्थान सूची अभी उपलब्ध नहीं है। आप स्थान स्वयं लिख सकते हैं; प्रोफाइल सेव करने में बाधा नहीं होगी।'
+        ));
       }
     }
 
@@ -181,45 +216,55 @@
       selectedCountry = option && option.value
         ? { iso3: option.value, name: option.dataset.name || option.textContent }
         : null;
-      resetState('Loading states / regions…');
-      if (el.stateLabel) el.stateLabel.textContent = 'State / province / region';
-      if (el.districtLabel) el.districtLabel.textContent = 'District / county / local area';
+      resetState(t('Loading states / regions…', 'राज्य / क्षेत्र लोड हो रहे हैं…'));
+      if (el.stateLabel) el.stateLabel.textContent = fallbackStateLabel;
+      if (el.districtLabel) el.districtLabel.textContent = fallbackDistrictLabel;
       if (!selectedCountry) {
-        resetState('Choose a country first');
+        resetState(t('Choose a country first', 'पहले देश चुनें'));
         return;
       }
       try {
         const layer = await getLayer(selectedCountry.iso3, 1);
         if (layer.items.length) {
-          setOptions(stateSelect, layer.items, 'Choose ' + labelFor(layer.meta, 'state / region'));
+          setOptions(stateSelect, layer.items, t('Choose ', 'चुनें ') + labelFor(layer.meta, fallbackStateLabel));
           stateSelect.disabled = false;
-          if (el.stateLabel) el.stateLabel.textContent = labelFor(layer.meta, 'State / province / region');
-          say('Choose a state or region to load its districts or equivalent local areas.');
+          if (el.stateLabel) el.stateLabel.textContent = labelFor(layer.meta, fallbackStateLabel);
+          say(t(
+            'Choose a state or region to load its districts or equivalent local areas.',
+            'जिले या स्थानीय क्षेत्र देखने के लिए राज्य / क्षेत्र चुनें।'
+          ));
         } else {
-          setOptions(stateSelect, [], 'No first-level data in source');
-          setManualVisible(el.stateManual, true, 'Enter state / province / region');
-          setManualVisible(el.districtManual, true, 'Enter district / county / local area');
-          say('First-level data is not available for this country in the current source. Manual location entry is available.');
+          setOptions(stateSelect, [], t('No first-level data in source', 'पहले स्तर का डेटा उपलब्ध नहीं'));
+          setManualVisible(el.stateManual, true, fallbackStateLabel);
+          setManualVisible(el.districtManual, true, fallbackDistrictLabel);
+          say(t(
+            'First-level data is not available for this country in the current source. Manual entry is available.',
+            'इस देश के लिए स्रोत में पहले स्तर का डेटा नहीं है। आप स्थान स्वयं लिख सकते हैं।'
+          ));
         }
       } catch (error) {
-        setOptions(stateSelect, [], 'Manual entry available');
-        setManualVisible(el.stateManual, true, 'Enter state / province / region');
-        setManualVisible(el.districtManual, true, 'Enter district / county / local area');
-        say('The location directory is temporarily unavailable. Manual entry remains available; profile saving is not blocked.');
+        setOptions(stateSelect, [], t('Manual entry available', 'स्वयं लिख सकते हैं'));
+        setManualVisible(el.stateManual, true, fallbackStateLabel);
+        setManualVisible(el.districtManual, true, fallbackDistrictLabel);
+        say(t(
+          'The location directory is temporarily unavailable. Manual entry remains available; profile saving is not blocked.',
+          'स्थान सूची अभी उपलब्ध नहीं है। आप स्थान स्वयं लिख सकते हैं; प्रोफाइल सेव करने में बाधा नहीं होगी।'
+        ));
       }
     }
 
     try {
-      setOptions(countrySelect, [], 'Loading countries…');
+      countrySelect.disabled = false;
+      setOptions(countrySelect, [], t('Loading countries…', 'देश लोड हो रहे हैं…'));
       const countries = await fetchJson(API + '/ALL/ADM0/');
-      if (!Array.isArray(countries)) throw new Error('Country list is unavailable');
+      if (!Array.isArray(countries)) throw new Error('Country list unavailable');
       const clean = countries.map(meta => ({
         id: String(meta.boundaryISO || ''),
         name: String(meta.boundaryName || ''),
         meta
       })).filter(item => item.id && item.name)
         .sort((a, b) => a.name.localeCompare(b.name));
-      setOptions(countrySelect, clean, 'Choose a country');
+      setOptions(countrySelect, clean, t('Choose a country', 'देश चुनें'));
       const params = new URLSearchParams(window.location.search);
       const requestedCountry = (params.get('country') || '').trim().toLocaleLowerCase();
       if (requestedCountry) {
@@ -229,20 +274,26 @@
           countrySelect.value = match.id;
           await loadStates();
         } else {
-          setManualVisible(el.countryManual, true, 'Enter country');
+          setManualVisible(el.countryManual, true, t('Enter country', 'देश लिखें'));
           if (el.countryManual) el.countryManual.value = params.get('country') || '';
-          say('That country is not listed in the current geographic source. Manual entry is available.');
+          say(t(
+            'That country is not listed in the current geographic source. Manual entry is available.',
+            'यह देश वर्तमान स्थान सूची में नहीं है। आप देश स्वयं लिख सकते हैं।'
+          ));
         }
       }
       countrySelect.addEventListener('change', loadStates);
       stateSelect.addEventListener('change', loadDistricts);
     } catch (error) {
-      setOptions(countrySelect, [], 'Manual entry available');
+      setOptions(countrySelect, [], t('Manual entry available', 'स्वयं लिख सकते हैं'));
       countrySelect.disabled = true;
-      setManualVisible(el.countryManual, true, 'Enter country');
-      setManualVisible(el.stateManual, true, 'Enter state / province / region');
-      setManualVisible(el.districtManual, true, 'Enter district / county / local area');
-      say('The global location source could not be reached. You can still enter your location manually.');
+      setManualVisible(el.countryManual, true, t('Enter country', 'देश लिखें'));
+      setManualVisible(el.stateManual, true, fallbackStateLabel);
+      setManualVisible(el.districtManual, true, fallbackDistrictLabel);
+      say(t(
+        'The global location source could not be reached. You can still enter your location manually.',
+        'वैश्विक स्थान सूची से कनेक्शन नहीं हो पाया। आप स्थान स्वयं लिख सकते हैं।'
+      ));
     }
 
     return {
