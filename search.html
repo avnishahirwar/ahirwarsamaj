@@ -5,6 +5,7 @@
 const cfg=window.AHIRWAR_SUPABASE||{};
 let client=null;
 if(cfg.url&&cfg.publishableKey&&!cfg.url.includes('YOUR_'))client=window.supabase.createClient(cfg.url,cfg.publishableKey);
+(async function(){
 const t=(en,hi)=>document.documentElement.lang.startsWith('hi')?hi:en;
 const geo=window.AhirwarGeography?await window.AhirwarGeography.bind():{read:()=>({})};
 document.getElementById('filters').addEventListener('submit',async e=>{
@@ -49,4 +50,6 @@ document.getElementById('filters').addEventListener('submit',async e=>{
     el.append(h,d,b);out.append(el);
   });
 });
+
+})();
 </script></body></html>
