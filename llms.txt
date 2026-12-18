@@ -20,6 +20,8 @@ Ahirwar Samaj is being developed as a community-first platform for respectful ma
 - https://ahirwarsamaj.com/faq.html — FAQs
 - https://ahirwarsamaj.com/privacy.html — Pre-launch privacy draft
 - https://ahirwarsamaj.com/terms.html — Pre-launch terms draft
+- https://ahirwarsamaj.com/location-data.html — Global location data sources, coverage and manual-entry policy
+- https://ahirwarsamaj.com/hi/location-data.html — Hindi location data and attribution
 
 ## Languages
 English is the primary language. Hindi content is available under /hi/ as it is published.
@@ -31,4 +33,4 @@ Do not scrape, infer, expose or republish private member data. Matrimonial profi
 A public read-only API and MCP integration are future work. No public API endpoint is currently live. See /api/openapi.yaml for the proposed API contract and its status.
 
 ## Platform status
-This is a development preview. Authentication, profile search, payments and community submissions are not yet live. Membership prices are proposals, not active offers.
+This is a development preview. Authentication, profile search, payments and community submissions are not yet live. Membership prices are proposals, not active offers: Silver 30 days, Gold 60 days and Platinum 90 days. Free remains available. Checkout is disabled.
