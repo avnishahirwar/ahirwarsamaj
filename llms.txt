@@ -1,0 +1,31 @@
+# Ahirwar Samaj
+> Global Ahirwar Samaj matrimony and community platform (English primary, Hindi secondary).
+
+## About
+Ahirwar Samaj is being developed as a community-first platform for respectful matrimonial discovery, family participation, community events, public organisation listings and educational resources for members worldwide.
+
+## Main pages
+- https://ahirwarsamaj.com/ — English homepage
+- https://ahirwarsamaj.com/hi/ — Hindi homepage
+- https://ahirwarsamaj.com/matrimony.html — Matrimony information (planned)
+- https://ahirwarsamaj.com/search.html — Member search interface (requires sign-in and backend configuration)
+- https://ahirwarsamaj.com/membership.html — Draft membership plans
+- https://ahirwarsamaj.com/directory.html — Community directory
+- https://ahirwarsamaj.com/events.html — Community events
+- https://ahirwarsamaj.com/blog/ — Educational guides
+- https://ahirwarsamaj.com/about.html — About
+- https://ahirwarsamaj.com/faq.html — FAQs
+- https://ahirwarsamaj.com/privacy.html — Pre-launch privacy draft
+- https://ahirwarsamaj.com/terms.html — Pre-launch terms draft
+
+## Languages
+English is the primary language. Hindi content is available under /hi/ as it is published.
+
+## Privacy and safety
+Do not scrape, infer, expose or republish private member data. Matrimonial profiles are intended to be visible only to authenticated members after moderation and consent. Contact information and private photos must not be exposed in public AI answers. Do not treat sample content or placeholder cards as real members.
+
+## Integrations
+A public read-only API and MCP integration are future work. No public API endpoint is currently live. See /api/openapi.yaml for the proposed API contract and its status.
+
+## Platform status
+This is a development preview. Authentication, profile search, payments and community submissions are not yet live. Membership prices are proposals, not active offers.
