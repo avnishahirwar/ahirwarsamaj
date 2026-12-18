@@ -13,7 +13,8 @@
 2. Set Build and deployment source to **GitHub Actions**.
 3. The workflow `.github/workflows/deploy-pages.yml` validates the static site then deploys it.
 4. Preview URL will be `https://avnishahirwar.github.io/ahirwarsamaj/` after a successful deployment.
-5. Do not add a CNAME until the owner purchases the domain and updates DNS. The current canonical metadata uses the intended future domain and must be switched only when it is owned and pointed correctly.
+5. The temporary GitHub Pages preview is intentionally blocked from search indexing by robots.txt and noindex tags. This avoids indexing the project URL before the real domain exists.
+6. Do not add a CNAME until the owner purchases the domain and updates DNS. The current canonical metadata uses the intended future domain and must be verified when it is owned and pointed correctly. At domain launch, remove temporary noindex tags, allow crawling in robots.txt, and verify the sitemap/canonical URLs.
 
 ## Supabase Auth URLs
 In Supabase Dashboard → Authentication → URL Configuration:
