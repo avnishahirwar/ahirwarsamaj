@@ -21,10 +21,10 @@
 GitHub Pages was not used because the GitHub integration could validate the repository but could not create the Pages site (the Pages API returned `Resource not accessible by integration`). The GitHub workflow is now CI validation only; it no longer attempts a GitHub Pages deploy.
 
 ## Temporary preview indexing
-- `robots.txt` currently disallows crawling of the entire preview.
-- HTML pages include `noindex,nofollow` while using the temporary `pages.dev` host.
+- Public HTML pages include `noindex,nofollow` while using the temporary `pages.dev` host. This lets crawlers read the noindex directive without allowing the preview to be indexed.
+- `robots.txt` allows public pages to be crawled for noindex discovery and disallows private account/admin routes; it does not block the entire site.
 - Canonical metadata is reserved for the intended future domain. Do not submit the preview URL to Search Console.
-- After the custom domain is purchased and verified, remove the temporary noindex directives, update robots.txt to allow crawling, verify canonical URLs and sitemap, and only then submit the sitemap to Search Console.
+- After `ahirwarsamaj.com` is attached and verified, complete legal, consent, authentication and security launch checks first. Then review and remove temporary noindex directives, verify canonical URLs and sitemap, and only then submit the sitemap to Search Console. Check registrar ownership before purchasing the domain again.
 
 ## Supabase Auth URLs
 In Supabase Dashboard → Authentication → URL Configuration:
