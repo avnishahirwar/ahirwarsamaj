@@ -20,6 +20,10 @@ jobs:
           persist-credentials: false
       - name: Validate website pages and links
         run: node scripts/validate-site.mjs
+      - name: Check global location selector JavaScript syntax
+        run: node --check assets/js/geography.js
+      - name: Test global location, membership and privacy safeguards
+        run: node --test tests/global-location.test.cjs
       - name: Validate critical project files
         run: |
           test -s index.html
@@ -34,3 +38,8 @@ jobs:
           test -s admin.html
           test -s supabase/migrations/202612190001_initial_schema.sql
           test -s supabase/migrations/202612190007_legacy_table_grants.sql
+          test -s supabase/migrations/20261218193125_global_location_filters_and_short_membership_terms.sql
+          test -s assets/js/geography.js
+          test -s assets/ahirwar-samaj-logo.svg
+          test -s location-data.html
+          test -s hi/location-data.html
