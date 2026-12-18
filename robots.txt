@@ -1,3 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /auth.html
+Disallow: /dashboard.html
+Disallow: /admin.html
+Disallow: /search.html
+Disallow: /privacy.html
+Disallow: /terms.html
 Sitemap: https://ahirwarsamaj.com/sitemap.xml
