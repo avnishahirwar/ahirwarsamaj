@@ -66,6 +66,6 @@ document.getElementById('closeModal').onclick=()=>modal.classList.remove('open')
 document.getElementById('demoForm').addEventListener('submit',e=>{e.preventDefault();copy.textContent='This preview does not submit or store information. Account registration will be enabled after backend setup.'});
 document.getElementById('searchBtn').addEventListener('click',()=>{copy.textContent='Member search will be available when verified member profiles are connected.';title.textContent='Matrimony search';modal.classList.add('open')});
 document.getElementById('year').textContent=new Date().getFullYear();
-document.getElementById('langBtn').addEventListener('click',()=>{alert('Hindi translation is planned as a separate /hi/ experience. The current preview is in English.');});
+document.getElementById('langBtn').addEventListener('click',()=>{window.location.href='/hi/';});
 </script>
 </body></html>
