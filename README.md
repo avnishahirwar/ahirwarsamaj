@@ -23,7 +23,9 @@ Displayed proposal prices: Free ₹0, Silver ₹99/30 days, Gold ₹199/60 days,
 GitHub Actions workflow `.github/workflows/deploy-pages.yml` runs HTML metadata, language and local-link validation. Cloudflare Pages performs the actual deployment. `_headers` adds baseline browser security headers. Public preview pages carry `noindex,nofollow` until the custom domain is attached and launch checks are complete. `robots.txt` continues to let crawlers see those noindex directives while excluding private account and admin routes.
 
 ## Setup
-See `docs/SETUP.md` and `docs/RAZORPAY_SETUP.md`.
+See `docs/SETUP.md`, `docs/RAZORPAY_SETUP.md` and `docs/ADMIN_SETUP.md`.
+
+The bilingual Admin console includes moderation, community publishing, contact requests, plan management, read-only memberships/payments, limited legacy data, staff roles, member account directory and website-page links. Admin-only operations are protected by Supabase RLS; the member-account directory uses the JWT-verified `admin-user-directory` Edge Function.
 
 ## Important
 Sample profile cards are design placeholders, not real members. No user data is seeded. Do not publish any matrimonial profile or photograph without informed consent. Never commit service-role keys, passwords, Razorpay secrets or other credentials.
