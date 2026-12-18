@@ -1,0 +1,32 @@
+openapi: 3.1.0
+info:
+  title: Ahirwar Samaj Public API
+  version: 0.1.0-draft
+  description: >
+    Draft contract only. No public API endpoints are currently deployed.
+    Private matrimonial profile data and contact information are excluded.
+servers:
+  - url: https://ahirwarsamaj.com/api
+    description: Reserved production base URL; not live
+paths:
+  /v1/events:
+    get:
+      summary: List public, approved community events
+      operationId: listPublicEvents
+      responses:
+        '501':
+          description: Not implemented in the current preview
+  /v1/directory:
+    get:
+      summary: List public, moderated community directory entries
+      operationId: listPublicDirectory
+      responses:
+        '501':
+          description: Not implemented in the current preview
+  /v1/health:
+    get:
+      summary: Public API availability
+      operationId: getApiHealth
+      responses:
+        '501':
+          description: Not implemented in the current preview
