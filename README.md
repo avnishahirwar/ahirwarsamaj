@@ -14,10 +14,14 @@ The Cloudflare Pages project `ahirwarsamaj` is connected to this repository's `m
 - Auth, member dashboard, profile search and restricted admin console are included in English and Hindi where applicable.
 
 ## Backend
-An existing Supabase project named `ahirwar-matrimony` was restored. Eight additive migrations create the new family-aware profile system, privacy controls, contact requests, moderation, community content and membership ledger while preserving existing legacy tables. Supabase public URL and publishable key are configured in `assets/js/supabase-config.js`; no service-role key or payment secret is committed.
+An existing Supabase project named `ahirwar-matrimony` was restored. Nine additive migrations create the new family-aware profile system, privacy controls, contact requests, moderation, community content and membership ledger while preserving existing legacy tables. Supabase public URL and publishable key are configured in `assets/js/supabase-config.js`; no service-role key or payment secret is committed.
+
+## Global location filters
+- Member profiles support country, first-level administrative region and second-level district/county fields where the country dataset provides them.
+- Location lookup uses the free geoBoundaries API lazily, with manual entry fallback when data is missing. Country-level source, license and reference year vary.
 
 ## Payments
-Draft membership prices: Free ₹0, Silver ₹99/90 days, Gold ₹199/180 days, Platinum ₹399/365 days. Paid plans are fixed-term, one-time purchases, not automatic recurring debits. Razorpay checkout is disabled. The authenticated `create-razorpay-order` and `verify-razorpay-payment` Edge Functions are deployed with JWT verification required. They return a configuration error until Razorpay server-side secrets are set. No payment orders, memberships or charges have been created. Configure provider secrets only in Supabase's secure secret store after merchant onboarding, test-mode verification and explicit launch approval.
+Draft membership prices: Free ₹0, Silver ₹99/30 days, Gold ₹199/60 days, Platinum ₹399/90 days. Paid plans are fixed-term, one-time purchases, not automatic recurring debits. Razorpay checkout is disabled. The authenticated `create-razorpay-order` and `verify-razorpay-payment` Edge Functions are deployed with JWT verification required. They return a configuration error until Razorpay server-side secrets are set. No payment orders, memberships or charges have been created. Configure provider secrets only in Supabase's secure secret store after merchant onboarding, test-mode verification and explicit launch approval.
 
 ## Quality checks and security
 GitHub Actions workflow `.github/workflows/deploy-pages.yml` runs HTML metadata, language and local-link validation. Cloudflare Pages performs the actual deployment. `_headers` adds baseline browser security headers. Preview crawling is intentionally blocked by `robots.txt` and `noindex` tags until the custom domain is purchased.
