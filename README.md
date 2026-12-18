@@ -1,30 +1,28 @@
 # Ahirwar Samaj
 
-Global Ahirwar Samaj Matrimony & Community Platform.
+Global Ahirwar Samaj Matrimony & Community Platform — English primary, Hindi secondary.
 
-## Current status
-- Static responsive English-first homepage preview.
-- Hindi route, authentication, database, member search, admin moderation and Razorpay checkout are not yet connected.
-- Profile cards are visual placeholders only; they are not real members.
-- Subscription amounts shown are draft proposals and no payment is collected.
-- Privacy and Terms pages are pre-launch drafts, not final legal policies.
+## Website preview
+- English: `index.html`
+- Hindi: `hi/index.html`
+- Auth: `auth.html`
+- Member dashboard: `dashboard.html`
+- Matrimony search: `search.html`
+- Membership: `membership.html`
+- Admin console: `admin.html`
+- Community directory, events, guides, FAQs and about pages are included.
 
-## Files
-- `index.html` — homepage and responsive UI
-- `privacy.html`, `terms.html` — pre-launch policy drafts
-- `robots.txt`, `sitemap.xml` — basic crawl discovery
+## Backend
+An existing Supabase project named `ahirwar-matrimony` was restored. Additive migrations create the new family-aware profile system, privacy controls, contact requests, moderation, community content and membership ledger while preserving existing legacy tables. Supabase public URL and publishable key are configured in `assets/js/supabase-config.js`; no secret key is committed.
 
-## Local preview
-Open `index.html` in a browser. No build step is required.
+## Payments
+Draft membership prices: Free ₹0, Silver ₹99/90 days, Gold ₹199/180 days, Platinum ₹399/365 days. Paid plans are fixed-term, one-time purchases, not automatic recurring debits. Razorpay checkout is not live. Secure Edge Function source is under `supabase/functions/`; configure provider secrets only in Supabase's secure secret store after merchant onboarding and testing.
 
-## Before public launch
-1. Configure a secure backend and database with access controls.
-2. Implement consent-based self/family/assisted registration and account deletion.
-3. Add OTP/email verification, profile privacy, moderation, block/report and audit logs.
-4. Implement verified profile search and admin tools.
-5. Finalize bilingual English/Hindi content and localized SEO URLs.
-6. Publish reviewed privacy, terms, refund and safety policies.
-7. Configure payment provider only after business/KYC setup and user approval.
-8. Add automated tests, security review, accessibility checks and production hosting/domain verification.
+## Deployment
+GitHub Actions workflow `.github/workflows/deploy-pages.yml` validates pages and deploys to GitHub Pages. Enable Settings → Pages → GitHub Actions. Until a custom domain is purchased, use the GitHub Pages project URL.
 
-Never commit API keys, passwords, service-role keys or payment secrets.
+## Setup
+See `docs/SETUP.md` and `docs/RAZORPAY_SETUP.md`.
+
+## Important
+Sample profile imagery is design-only, not real members. No user data is seeded. Do not publish any matrimonial profile or photograph without informed consent. Never commit service-role keys, passwords, Razorpay secrets or other credentials.
