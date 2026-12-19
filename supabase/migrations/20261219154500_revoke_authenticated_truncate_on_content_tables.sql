@@ -1,8 +1,9 @@
--- TRUNCATE bypasses row-level security. Authenticated members should not
--- have table-wide destructive/trigger privileges on moderation-managed content.
--- Preserve existing SELECT/INSERT/UPDATE/DELETE permissions and all RLS policies.
+-- RLS does not apply to TRUNCATE. Authenticated application members
+-- have no UI workflow that needs whole-table truncation.
+-- Remove only this destructive privilege; retain normal row-level CRUD grants
+-- and service-role operations.
 
-REVOKE TRUNCATE, REFERENCES, TRIGGER ON TABLE
+REVOKE TRUNCATE ON TABLE
   public.community_directory,
   public.community_events,
   public.membership_plans,
@@ -18,7 +19,7 @@ BEGIN
     OR has_table_privilege('authenticated', 'public.reports', 'TRUNCATE')
     OR has_table_privilege('authenticated', 'public.stories', 'TRUNCATE')
   THEN
-    RAISE EXCEPTION 'Authenticated role still has TRUNCATE access to a community content table';
+    RAISE EXCEPTION 'Authenticated role still has TRUNCATE on a protected community table';
   END IF;
 
   IF NOT (
