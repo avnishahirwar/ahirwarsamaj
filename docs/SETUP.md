@@ -50,6 +50,8 @@ The public repository does not contain service-role credentials. Never paste ser
 Read `docs/RAZORPAY_SETUP.md`. Payment is not live. The deployed checkout functions require authenticated users plus server-side Razorpay credentials and Supabase service credentials. The frontend is explicitly disabled; no order can be created until secrets and the payment flag are deliberately configured. Only configure them in the provider's secure Edge Function secret store. Complete merchant KYC, test mode, refund terms, support details, and owner review before live mode.
 
 ## Security notes
+- Latest Supabase checks on 2026-12-19 returned no critical findings. Warning-level checks still report leaked-password protection disabled and 11 multiple-permissive-policy combinations across community, contact, membership, profile and staff tables. These are not evidence of anonymous profile exposure; retain the current RLS predicates and review any policy consolidation with regression tests.
+- Enable leaked-password protection in Supabase Dashboard → Authentication → Password Security before public launch.
 - Matrimonial profile search is authenticated-only.
 - Exact date of birth, account owner IDs and payment secrets are not exposed in the public profile view.
 - Profile publication is moderator-controlled.
