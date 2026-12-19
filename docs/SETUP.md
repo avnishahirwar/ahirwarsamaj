@@ -59,7 +59,7 @@ Read `docs/RAZORPAY_SETUP.md`. Payment is not live. The deployed checkout functi
 - Legacy public profile listing has been restricted; authenticated users can read their own legacy profile row only.
 - Legacy users cannot directly create or edit subscription records; payment activation must happen through trusted server-side verification.
 - Public directory, event and story content must be reviewed before publication.
-- Supabase Security Advisor currently reports no issues; the seven RLS performance warnings and legacy security-definer function warning have been resolved.
+- The latest critical-severity check was empty; the warning-level items listed above remain open for remediation.
 
 ## Real-person photography and consent
 - Use actual photographs of real Ahirwar Samaj members/community participants only with informed, documented permission covering this website and the intended use.
