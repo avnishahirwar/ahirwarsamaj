@@ -74,8 +74,23 @@ if (/\bgrant\s+truncate[\s\S]*?\bto\s+authenticated\b/i.test(truncateMigration))
   errors.push('The security migration must not restore authenticated TRUNCATE privileges.');
 }
 
+// A public PostgREST endpoint may remain callable, but it must execute as the
+// caller. The narrowly scoped SECURITY DEFINER implementation stays private.
+const rpcMigration = fs.readFileSync('supabase/migrations/20261219180000_scope_accepted_contact_rpc_definer.sql', 'utf8').toLowerCase();
+requireText(rpcMigration, 'create or replace function private.get_my_accepted_contact_participants_internal()', 'Accepted-contact elevated query must be in the private schema.');
+requireText(rpcMigration, 'security definer', 'Private accepted-contact helper must use SECURITY DEFINER for its scoped read.');
+requireText(rpcMigration, 'set search_path = \'\'', 'Private helper must pin an empty search_path.');
+requireText(rpcMigration, 'create or replace function public.get_my_accepted_contact_participants()', 'Public dashboard RPC signature must remain available.');
+requireText(rpcMigration, 'security invoker', 'Public dashboard RPC must be SECURITY INVOKER.');
+requireText(rpcMigration, 'revoke all on function public.get_my_accepted_contact_participants()', 'Public RPC execution must be revoked before regranting.');
+requireText(rpcMigration, 'from public, anon', 'Public RPC must not be executable by anon or PUBLIC.');
+requireText(rpcMigration, 'grant execute on function public.get_my_accepted_contact_participants()', 'Public RPC must remain callable by authenticated dashboard users.');
+requireText(rpcMigration, 'to authenticated', 'Public RPC execution must remain granted to authenticated dashboard users.');
+requireText(rpcMigration, 'has_function_privilege(\'anon\', \'public.get_my_accepted_contact_participants()\', \'execute\')', 'RPC migration must verify anon execution is disabled.');
+requireText(rpcMigration, 'is_definer is distinct from false', 'RPC migration must verify SECURITY INVOKER mode.');
+
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log('Validated participant-bound messaging, block-aware RLS, least-privilege grants, and authenticated TRUNCATE revocations.');
+console.log('Validated participant-bound messaging, block-aware RLS, least-privilege grants, authenticated TRUNCATE revocations, and invoker-wrapped accepted-contact RPC.');
