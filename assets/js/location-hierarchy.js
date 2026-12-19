@@ -46,16 +46,136 @@
       label: clean(item.label) || clean(item.value)
     })).filter(item => item.value));
   }
-  function applySearch(select, query) {
-    if (!select || !select._locationItems) return;
-    const needle = norm(query);
+  function refreshPicker(select) {
+    const picker = select && select._locationPicker;
+    if (!picker) return;
+    const selected = [...select.options].find(option => option.value === select.value);
+    picker.value.textContent = selected && selected.value !== "" ? selected.textContent : (select.dataset.placeholder || t("Choose an option", "विकल्प चुनें"));
+    picker.value.classList.toggle("is-placeholder", !selected || selected.value === "");
+    const query = picker.search.value.trim().toLocaleLowerCase();
+    const options = [...select.options].filter(option => option.value !== "" &&
+      (!query || option.textContent.toLocaleLowerCase().includes(query) || option.value.toLocaleLowerCase().includes(query)));
+    picker.list.replaceChildren();
+    if (!options.length) {
+      const empty = document.createElement("div");
+      empty.className = "location-picker-empty";
+      empty.textContent = t("No matching options", "कोई मिलता-जुलता विकल्प नहीं");
+      picker.list.append(empty);
+    } else {
+      options.forEach(option => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "location-picker-option";
+        item.textContent = option.textContent;
+        item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", option.value === select.value ? "true" : "false");
+        item.addEventListener("click", () => {
+          select.value = option.value;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+          refreshPicker(select);
+          picker.close();
+        });
+        picker.list.append(item);
+      });
+    }
+  }
+  function ensurePickerStyles() {
+    if (document.getElementById("location-picker-styles")) return;
+    const style = document.createElement("style");
+    style.id = "location-picker-styles";
+    style.textContent = `
+      .location-picker{position:relative;width:100%;min-width:0}
+      .location-picker-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+      .location-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;box-sizing:border-box;padding:11px 13px;border:1px solid #ddcfc5;border-radius:8px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}
+      .location-picker-trigger:focus-visible,.location-picker-search:focus-visible,.location-picker-option:focus-visible{outline:2px solid #287b43;outline-offset:2px}
+      .location-picker-value.is-placeholder{color:#756b67}
+      .location-picker-arrow{font-size:22px;line-height:1;flex:0 0 auto}
+      .location-picker-panel{position:absolute;z-index:1000;top:calc(100% + 5px);left:0;right:0;max-height:min(360px,65vh);display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #d8cec5;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(30,20,15,.18)}
+      .location-picker-panel[hidden]{display:none}
+      .location-picker-search{display:block;width:100%;flex:0 0 auto;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #cfc4ba;border-radius:8px;background:#fff;color:#302629;font:inherit}
+      .location-picker-list{overflow:auto;overscroll-behavior:contain;min-height:0}
+      .location-picker-option{display:block;width:100%;padding:11px 10px;border:0;border-radius:7px;background:#fff;color:#302629;font:inherit;text-align:left;cursor:pointer}
+      .location-picker-option:hover,.location-picker-option[aria-selected="true"]{background:#f0f7ed}
+      .location-picker-empty{padding:14px 10px;color:#756b67;font-size:13px}
+      @media(max-width:600px){.location-picker-panel{max-height:55vh}}
+    `;
+    document.head.append(style);
+  }
+  function buildPicker(select) {
+    if (!select || select._locationPicker) return;
+    ensurePickerStyles();
+    const wrap = document.createElement("div");
+    wrap.className = "location-picker";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "location-picker-trigger";
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    const value = document.createElement("span");
+    value.className = "location-picker-value";
+    const arrow = document.createElement("span");
+    arrow.className = "location-picker-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "⌄";
+    trigger.append(value, arrow);
+    const panel = document.createElement("div");
+    panel.className = "location-picker-panel";
+    panel.hidden = true;
+    const search = document.createElement("input");
+    search.type = "search";
+    search.className = "location-picker-search";
+    search.autocomplete = "off";
+    search.spellcheck = false;
+    search.setAttribute("aria-label", t("Search options", "विकल्प खोजें"));
+    search.placeholder = t("Search here…", "यहाँ खोजें…");
+    const list = document.createElement("div");
+    list.className = "location-picker-list";
+    list.setAttribute("role", "listbox");
+    panel.append(search, list);
+    wrap.append(trigger, panel);
+    select.parentNode.insertBefore(wrap, select);
+    select.classList.add("location-picker-native");
+    select.setAttribute("aria-hidden", "true");
+    select.tabIndex = -1;
+    const picker = {
+      wrap, trigger, value, panel, search, list,
+      close() {
+        panel.hidden = true;
+        trigger.setAttribute("aria-expanded", "false");
+        wrap.classList.remove("is-open");
+      },
+      open() {
+        panel.hidden = false;
+        trigger.setAttribute("aria-expanded", "true");
+        wrap.classList.add("is-open");
+        search.value = "";
+        refreshPicker(select);
+        requestAnimationFrame(() => search.focus());
+      }
+    };
+    select._locationPicker = picker;
+    trigger.addEventListener("click", () => panel.hidden ? picker.open() : picker.close());
+    search.addEventListener("input", () => refreshPicker(select));
+    search.addEventListener("keydown", event => {
+      if (event.key === "Escape") { picker.close(); trigger.focus(); }
+      if (event.key === "Enter") {
+        const first = list.querySelector("button");
+        if (first) { event.preventDefault(); first.click(); }
+      }
+    });
+    document.addEventListener("click", event => {
+      if (!wrap.contains(event.target)) picker.close();
+    });
+    select.addEventListener("change", () => refreshPicker(select));
+    refreshPicker(select);
+  }
+  function addOptions(select, items) {
+    if (!select) return;
+    select._locationItems = optionsFor(items);
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = select.dataset.placeholder || t("Choose an option", "विकल्प चुनें");
-    const matches = select._locationItems.filter(item =>
-      !needle || norm(item.label).includes(needle) || norm(item.value).includes(needle)
-    );
-    const options = matches.map(item => {
+    const options = select._locationItems.map(item => {
       const option = document.createElement("option");
       option.value = item.value;
       option.textContent = item.label;
@@ -67,32 +187,10 @@
     const previousValue = select.value;
     select.replaceChildren(placeholder, ...options, manual);
     if ([...select.options].some(option => option.value === previousValue)) select.value = previousValue;
+    refreshPicker(select);
   }
-  function addOptions(select, items) {
-    if (!select) return;
-    select._locationItems = optionsFor(items);
-    const search = select._locationSearch;
-    applySearch(select, search ? search.value : "");
-  }
-  function addSearch(select, form) {
-    if (!select || select._locationSearch) return;
-    const input = document.createElement("input");
-    input.type = "search";
-    input.className = "location-search-input";
-    input.autocomplete = "off";
-    input.spellcheck = false;
-    input.setAttribute("aria-label", t("Search location options", "स्थान विकल्प खोजें"));
-    input.placeholder = t("⌕  Search country / region / district", "⌕  देश / राज्य / जिला खोजें");
-    input.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:10px 12px;border:1px solid #cfc4ba;border-radius:8px;background:#fff;font:inherit;min-height:44px";
-    select.parentNode.insertBefore(input, select);
-    select._locationSearch = input;
-    input.addEventListener("input", () => applySearch(select, input.value));
-    select.addEventListener("change", () => {
-      if (input.value) {
-        input.value = "";
-        applySearch(select, "");
-      }
-    });
+  function addSearch(select) {
+    buildPicker(select);
   }
   function showManual(select, form, enabled, value) {
     const input = manualInput(select, form);
@@ -116,6 +214,7 @@
       select.value = "";
       showManual(select, form, false);
     }
+    refreshPicker(select);
   }
 
   function attachLocation(form, data) {
@@ -129,7 +228,7 @@
     let currentCountry = null;
     let currentRegion = null;
 
-    fields.forEach(field => addSearch(field, form));
+    fields.forEach(field => addSearch(field));
     const countryOptions = data.countries.map(item => ({
       value: item.name,
       label: (hi() && item.hi ? item.hi : item.name) + (item.emoji ? " " + item.emoji : "")
@@ -166,6 +265,7 @@
       addOptions(field, []);
       field.value = "";
       showManual(field, form, false);
+      refreshPicker(field);
     }
     function populateRegions(oldValue) {
       if (!region) return;
