@@ -124,7 +124,11 @@ begin
     select 1 from information_schema.table_privileges
     where grantee = 'authenticated' and table_schema = 'public'
       and table_name = 'member_profiles' and privilege_type = 'SELECT'
-  ) then raise exception 'member_profiles still has a table-wide SELECT grant'; end if;
+  ) or has_table_privilege(
+    'authenticated', 'public.member_profiles', 'SELECT'
+  ) then
+    raise exception 'member_profiles still has a table-wide SELECT grant';
+  end if;
 
   if has_column_privilege('authenticated', 'public.member_profiles', 'date_of_birth', 'SELECT')
     or has_column_privilege('authenticated', 'public.member_profiles', 'consent_confirmed_at', 'SELECT')
