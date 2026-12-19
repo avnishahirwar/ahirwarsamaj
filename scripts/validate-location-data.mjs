@@ -33,7 +33,8 @@ for (const file of ['dashboard.html', 'hi/dashboard.html', 'search.html', 'hi/se
 }
 for (const file of ['dashboard.html', 'hi/dashboard.html']) {
   const html = fs.readFileSync(file, 'utf8');
-  assert(!/maxlength\\s*=\\s*["']2000["']/i.test(html), file + ' reintroduced the 2,000-character About field cap');
+  assert(!html.includes('maxlength="2000"') && !html.includes("maxlength='2000'"), file + ' reintroduced the 2,000-character About field cap');
+  assert(!html.includes('max 2,000 characters') && !html.includes('अधिकतम 2,000 अक्षर'), file + ' reintroduced the removed About field limit label');
 }
 const picker = fs.readFileSync('assets/js/location-hierarchy.js', 'utf8');
 assert(picker.includes('location-picker-search'), 'search input is missing from the dropdown picker');
