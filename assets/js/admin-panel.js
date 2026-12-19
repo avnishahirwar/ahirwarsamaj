@@ -236,7 +236,7 @@ function addStaffForm(){
     e.preventDefault();const id=$('staffUserId').value.trim();
     if(!/^[0-9a-fA-F-]{36}$/.test(id)){toast(T.failed,true);return;}
     if(id===user.id){toast(T.roleSelf,true);return;}
-    if($('staffRole').value==='admin'&&!window.confirm((hi?'इस खाते को Admin अधिकार देने की पुष्टि करें: ':'Confirm granting Admin privileges to this account: ')+id))return;if(!window.confirm((hi?'क्या इस UUID को ':'Grant '+$('staffRole').value+' access to ')+id+(hi?' को '+$('staffRole').value+' भूमिका देनी है?':'?')))return;
+    if(!window.confirm((hi?'क्या इस खाते को '+$('staffRole').value+' भूमिका देनी है? ':'Confirm granting '+$('staffRole').value+' access to this account: ')+id))return;
     try{const {data,error}=await db.from('user_roles').upsert({user_id:id,role:$('staffRole').value},{onConflict:'user_id'}).select('user_id').maybeSingle();if(error)throw error;if(!data)throw new Error(T.noUpdate);toast(T.staffUpdated);form.reset();await loadStaffRoles();}
     catch(err){toast(err.message||T.failed,true);}
   };
