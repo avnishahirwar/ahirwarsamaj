@@ -55,6 +55,18 @@ for (const rel of ['auth.html', 'hi/auth.html', 'dashboard.html', 'hi/dashboard.
 const robots = fs.readFileSync(path.resolve(root, 'robots.txt'), 'utf8');
 if (!robots.includes('Sitemap: https://ahirwarsangam.com/sitemap.xml')) errors.push('robots.txt: sitemap must use ahirwarsangam.com');
 
+
+// Sitemap must contain only official-domain URLs and remain valid XML.
+const sitemap = fs.readFileSync(path.resolve(root, 'sitemap.xml'), 'utf8');
+if (sitemap.includes('ahirwarsamaj.com')) errors.push('sitemap.xml: legacy domain reference found');
+if (!sitemap.includes('<urlset') || !sitemap.includes('</urlset>')) errors.push('sitemap.xml: invalid urlset wrapper');
+const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\\/loc>/g)].map(match => match[1]);
+if (sitemapUrls.length === 0) errors.push('sitemap.xml: no URLs found');
+for (const url of sitemapUrls) {
+  if (!url.startsWith('https://ahirwarsangam.com/')) errors.push('sitemap.xml: non-canonical URL ' + url);
+}
+if (new Set(sitemapUrls).size !== sitemapUrls.length) errors.push('sitemap.xml: duplicate URLs found');
+
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
