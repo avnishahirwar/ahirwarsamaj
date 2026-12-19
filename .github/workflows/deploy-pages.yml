@@ -22,6 +22,8 @@ jobs:
         run: node scripts/validate-site.mjs
       - name: Validate messaging security migrations
         run: node scripts/validate-messaging-security.mjs
+      - name: Validate authenticated community table privileges
+        run: node scripts/validate-community-truncate-privileges.mjs
       - name: Check global location helper JavaScript syntax
         run: node --check assets/js/location-hierarchy.js
       - name: Validate global location data and bilingual picker
@@ -76,4 +78,7 @@ jobs:
           test -s supabase/migrations/20261219064821_bind_messaging_participants_and_recipients.sql
           test -s supabase/migrations/20261219065248_tighten_member_messaging_rls_and_grants.sql
           test -s supabase/migrations/20261219071000_revoke_anonymous_report_access.sql
+          test -s supabase/migrations/20261219143000_restrict_anonymous_community_table_grants.sql
+          test -s supabase/migrations/20261219160000_revoke_authenticated_community_truncate.sql
           test -s scripts/validate-messaging-security.mjs
+          test -s scripts/validate-community-truncate-privileges.mjs
