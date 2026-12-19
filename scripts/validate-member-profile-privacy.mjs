@@ -28,7 +28,7 @@ requireText(stageMigration, 'mp.profile_owner_id = (select auth.uid())', 'The ac
 requireText(stageMigration, 'revoke all on function public.get_my_accepted_contact_participants() from public, anon', 'The accepted-contact RPC must not be executable by public or anon.');
 requireText(stageMigration, 'grant execute on function public.get_my_accepted_contact_participants() to authenticated', 'The accepted-contact RPC must be executable by authenticated members.');
 requireText(stageMigration, "has_table_privilege(\n    'authenticated', 'public.member_profiles', 'select'", 'Stage 1 must keep the legacy dashboard table grant until the new UI is deployed.');
-if (/revoke\\s+select\\s+on\\s+table\\s+public\\.member_profiles\\s+from\\s+authenticated/i.test(stageMigration)) {
+if (/revoke\s+select\s+on\s+table\s+public\.member_profiles\s+from\s+authenticated/i.test(stageMigration)) {
   errors.push('Stage 1 must not revoke the legacy table-wide SELECT grant.');
 }
 
@@ -46,21 +46,21 @@ requireText(basePrivacy, 'grant select (', 'The original safe member profile col
 requireText(basePrivacy, 'create or replace view public.public_member_profiles', 'The privacy-safe profile search view must remain available.');
 
 for (const sensitive of ['date_of_birth', 'consent_confirmed_at', 'created_by', 'profile_owner_id']) {
-  const allow = basePrivacy.match(/grant\\s+select\\s*\\(([\\s\\S]*?)\\)\\s*on\\s+public\\.member_profiles\\s+to\\s+authenticated/i);
+  const allow = basePrivacy.match(/grant\s+select\s*\(([\s\S]*?)\)\s*on\s+public\.member_profiles\s+to\s+authenticated/i);
   if (allow && allow[1].toLowerCase().includes(sensitive)) {
     errors.push('The original SELECT allow-list must exclude ' + sensitive + '.');
   }
 }
-if (/grant\\s+select\\s+on\\s+public\\.member_profiles\\s+to\\s+authenticated/i.test(stageMigration + '\\n' + finalizeMigration)) {
+if (/grant\s+select\s+on\s+public\.member_profiles\s+to\s+authenticated/i.test(stageMigration + '\n' + finalizeMigration)) {
   errors.push('The privacy migrations must not re-grant table-wide SELECT.');
 }
 
-const baseGrants = [...basePrivacy.matchAll(/grant\\s+select\\s*\\(([\\s\\S]*?)\\)\\s*on\\s+public\\.member_profiles\\s+to\\s+authenticated/gi)];
-const locationGrants = [...locationPrivacy.matchAll(/grant\\s+select\\s*\\(([\\s\\S]*?)\\)\\s*on\\s+public\\.member_profiles\\s+to\\s+authenticated/gi)];
+const baseGrants = [...basePrivacy.matchAll(/grant\s+select\s*\(([\s\S]*?)\)\s*on\s+public\.member_profiles\s+to\s+authenticated/gi)];
+const locationGrants = [...locationPrivacy.matchAll(/grant\s+select\s*\(([\s\S]*?)\)\s*on\s+public\.member_profiles\s+to\s+authenticated/gi)];
 const allowedColumns = new Set([...baseGrants, ...locationGrants].flatMap(grant => grant[1].split(',')).map(column => column.trim().toLowerCase()).filter(Boolean));
 requireText(locationPrivacy, 'grant select (country_iso3, admin1_code, admin2_region, admin2_code, district)', 'The additive location migration must preserve explicitly granted safe district fields.');
 for (const [label, source] of [['English dashboard', en], ['Hindi dashboard', hi], ['Admin panel', admin]]) {
-  const selects = [...source.matchAll(/\\.from\\(['\"]member_profiles['\"]\\)\\.select\\(['\"]([^'\"]+)['\"]\\)/gi)];
+  const selects = [...source.matchAll(/\.from\(['\"]member_profiles['\"]\)\.select\(['\"]([^'\"]+)['\"]\)/gi)];
   if (!selects.length) errors.push(label + ' must retain its expected member_profiles read path.');
   for (const match of selects) {
     const columns = match[1].split(',').map(column => column.trim().toLowerCase());
@@ -71,7 +71,7 @@ for (const [label, source] of [['English dashboard', en], ['Hindi dashboard', hi
   if (label !== 'Admin panel') {
     requireText(source, "client.rpc('get_my_accepted_contact_participants')", label + ' must use the scoped accepted-contact RPC.');
   }
-  if (/from\\(['\"]member_profiles['\"]\\)\\.select\\(['\"]created_by,profile_owner_id['\"]\\)/i.test(source)) {
+  if (/from\(['\"]member_profiles['\"]\)\.select\(['\"]created_by,profile_owner_id['\"]\)/i.test(source)) {
     errors.push(label + ' must not select creator or profile-owner account IDs.');
   }
 }
@@ -79,7 +79,7 @@ requireText(searchEn, ".from('public_member_profiles')", 'English public search 
 requireText(searchHi, ".from('public_member_profiles')", 'Hindi public search must use the privacy-safe profile view.');
 
 if (errors.length) {
-  console.error(errors.join('\\n'));
+  console.error(errors.join('\n'));
   process.exit(1);
 }
 console.log('Validated staged member-profile RPC rollout, final column grants, and privacy-safe dashboard reads.');
