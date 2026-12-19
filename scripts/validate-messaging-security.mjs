@@ -84,7 +84,7 @@ requireText(rpcMigration, 'create or replace function public.get_my_accepted_con
 requireText(rpcMigration, 'security invoker', 'Public dashboard RPC must be SECURITY INVOKER.');
 requireText(rpcMigration, 'revoke all on function public.get_my_accepted_contact_participants() from public, anon', 'Public RPC must not be executable by anon or PUBLIC.');
 requireText(rpcMigration, 'grant execute on function public.get_my_accepted_contact_participants() to authenticated', 'Public RPC must remain callable by authenticated dashboard users.');
-requireText(rpcMigration, 'has_function_privilege(anon, \'public.get_my_accepted_contact_participants()\', \'execute\')', 'RPC migration must verify anon execution is disabled.');
+requireText(rpcMigration, 'has_function_privilege(\'anon\', \'public.get_my_accepted_contact_participants()\', \'execute\')', 'RPC migration must verify anon execution is disabled.');
 requireText(rpcMigration, 'is_definer is distinct from false', 'RPC migration must verify SECURITY INVOKER mode.');
 
 if (errors.length) {
