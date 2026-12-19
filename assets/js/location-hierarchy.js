@@ -242,7 +242,9 @@
     refreshPicker(select);
   }
   function addSearch(select) {
-    buildPicker(select);
+    // Native input+datalist fields on the homepages must not be wrapped by
+    // the custom select picker (inputs do not expose select.options).
+    if (select && select.tagName === "SELECT") buildPicker(select);
   }
   function showManual(select, form, enabled, value) {
     const input = manualInput(select, form);
