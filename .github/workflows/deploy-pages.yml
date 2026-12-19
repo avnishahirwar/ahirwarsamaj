@@ -22,12 +22,12 @@ jobs:
         run: node scripts/validate-site.mjs
       - name: Validate messaging security migrations
         run: node scripts/validate-messaging-security.mjs
+      - name: Validate member profile privacy grants
+        run: node scripts/validate-member-profile-privacy.mjs
       - name: Validate authenticated community table privileges
         run: node scripts/validate-community-truncate-privileges.mjs
       - name: Validate authenticated non-client table privileges
         run: node scripts/validate-authenticated-table-privileges.mjs
-      - name: Validate member profile privacy grants
-        run: node scripts/validate-member-profile-privacy.mjs
       - name: Check global location helper JavaScript syntax
         run: node --check assets/js/location-hierarchy.js
       - name: Validate global location data and bilingual picker
@@ -85,6 +85,7 @@ jobs:
           test -s supabase/migrations/20261219143000_restrict_anonymous_community_table_grants.sql
           test -s supabase/migrations/20261219160000_revoke_authenticated_community_truncate.sql
           test -s supabase/migrations/20261219170000_revoke_authenticated_nonclient_table_privileges.sql
+          test -s supabase/migrations/20261219180000_scope_accepted_contact_rpc_definer.sql
           test -s scripts/validate-messaging-security.mjs
           test -s scripts/validate-community-truncate-privileges.mjs
           test -s scripts/validate-authenticated-table-privileges.mjs
