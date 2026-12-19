@@ -55,6 +55,9 @@ requireText(grants, 'revoke all privileges on table', 'Broad table privileges mu
 requireText(grants, 'from anon, authenticated', 'Public anonymous access must be revoked.');
 requireText(grants, 'grant update (status)', 'Only contact-request status should be updateable.');
 requireText(grants, 'grant update (read_at)', 'Only message read_at should be updateable.');
+
+const reportMigration = fs.readFileSync('supabase/migrations/20261219071000_revoke_anonymous_report_access.sql', 'utf8').toLowerCase();
+requireText(reportMigration, 'revoke all privileges on table public.reports from anon', 'Anonymous report table access must be revoked.');
 requireText(grants, 'grant insert (conversation_id, sender_id, recipient_id, body)', 'Message inserts must be limited to application fields.');
 
 if (errors.length) {
