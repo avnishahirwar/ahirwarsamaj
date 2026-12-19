@@ -61,21 +61,21 @@ requireText(reportMigration, 'revoke all privileges on table public.reports from
 requireText(grants, 'grant insert (conversation_id, sender_id, recipient_id, body)', 'Message inserts must be limited to application fields.');
 
 // TRUNCATE bypasses RLS; ensure the five moderation-managed tables revoke it
-// from the authenticated role while retaining RLS protections.
+// from authenticated without changing ordinary row-level CRUD permissions.
 const truncateMigration = fs.readFileSync('supabase/migrations/20261219154500_revoke_authenticated_truncate_on_content_tables.sql', 'utf8').toLowerCase();
-requireText(truncateMigration, 'revoke truncate, references, trigger on table', 'Authenticated destructive privileges must be revoked.');
+requireText(truncateMigration, 'revoke truncate on table', 'Authenticated TRUNCATE privilege must be revoked.');
 requireText(truncateMigration, 'from authenticated', 'The TRUNCATE revocation must target authenticated.');
 requireText(truncateMigration, 'bool_and(relrowsecurity)', 'The migration must verify RLS remains enabled.');
 for (const table of ['community_directory', 'community_events', 'membership_plans', 'reports', 'stories']) {
   requireText(truncateMigration, `public.${table}`, `TRUNCATE revocation must include ${table}.`);
   requireText(truncateMigration, `has_table_privilege('authenticated', 'public.${table}', 'truncate')`, `Migration must verify authenticated TRUNCATE is disabled on ${table}.`);
 }
-if (/grant\\s+truncate[\\s\\S]*?to\\s+authenticated/i.test(truncateMigration)) {
+if (/\bgrant\s+truncate[\s\S]*?\bto\s+authenticated\b/i.test(truncateMigration)) {
   errors.push('The security migration must not restore authenticated TRUNCATE privileges.');
 }
 
 if (errors.length) {
-  console.error(errors.join('\\n'));
+  console.error(errors.join('\n'));
   process.exit(1);
 }
 console.log('Validated participant-bound messaging, block-aware RLS, least-privilege grants, and authenticated TRUNCATE revocations.');
