@@ -34,6 +34,27 @@ for (const file of htmlFiles) {
     }
   }
 }
+// Public pages must be indexable on the official Ahirwar Sangam domain.
+const publicPages = [
+  'index.html', 'hi/index.html', 'about.html', 'hi/about.html',
+  'matrimony.html', 'hi/matrimony.html', 'directory.html', 'hi/directory.html',
+  'events.html', 'hi/events.html', 'membership.html', 'hi/membership.html',
+  'faq.html', 'hi/faq.html', 'contact.html', 'hi/contact.html',
+  'blog/index.html', 'hi/blog/index.html', 'ai-integrations.html',
+  'hi/ai-integrations.html', 'privacy.html', 'hi/privacy.html',
+  'terms.html', 'hi/terms.html', 'refund.html', 'hi/refund.html'
+];
+for (const rel of publicPages) {
+  const source = fs.readFileSync(path.resolve(root, rel), 'utf8');
+  if (/name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(source)) errors.push(rel + ': public page must not contain noindex');
+}
+for (const rel of ['auth.html', 'hi/auth.html', 'dashboard.html', 'hi/dashboard.html', 'admin.html', 'hi/admin.html', 'search.html', 'hi/search.html']) {
+  const source = fs.readFileSync(path.resolve(root, rel), 'utf8');
+  if (!/name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(source)) errors.push(rel + ': private page must remain noindex');
+}
+const robots = fs.readFileSync(path.resolve(root, 'robots.txt'), 'utf8');
+if (!robots.includes('Sitemap: https://ahirwarsangam.com/sitemap.xml')) errors.push('robots.txt: sitemap must use ahirwarsangam.com');
+
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);

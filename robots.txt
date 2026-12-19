@@ -4,4 +4,4 @@ Disallow: /auth.html
 Disallow: /dashboard.html
 Disallow: /admin.html
 Disallow: /search.html
-Sitemap: https://ahirwarsamaj.com/sitemap.xml
+Sitemap: https://ahirwarsangam.com/sitemap.xml
