@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 
 const migration = fs.readFileSync('supabase/migrations/20261219130000_restore_member_profile_column_privacy.sql', 'utf8').toLowerCase();
+const locationPrivacy = fs.readFileSync('supabase/migrations/202612190010_add_district_to_member_profiles.sql', 'utf8').toLowerCase();
 const basePrivacy = fs.readFileSync('supabase/migrations/202612190002_secure_profile_search.sql', 'utf8').toLowerCase();
 const en = fs.readFileSync('dashboard.html', 'utf8');
 const hi = fs.readFileSync('hi/dashboard.html', 'utf8');
@@ -38,7 +39,9 @@ if (/grant\s+select\s+on\s+public\.member_profiles\s+to\s+authenticated/i.test(m
   errors.push('The new migration must not re-grant table-wide SELECT.');
 }
 
-const allowedMatch = basePrivacy.match(/grant\s+select\s*\(([\s\S]*?)\)\s*on\s+public\.member_profiles\s+to\s+authenticated/i);
+const baseGrants = [...basePrivacy.matchAll(/grant\s+select\s*\(([\s\S]*?)\)\s*on\s+public\.member_profiles\s+to\s+authenticated/gi)];
+const locationGrants = [...locationPrivacy.matchAll(/grant\s+select\s*\(([\s\S]*?)\)\s*on\s+public\.member_profiles\s+to\s+authenticated/gi)];
+const allowedColumns = new Set([...baseGrants, ...locationGrants].flatMap(grant => grant[1].split(',')).map(column => column.trim().toLowerCase()).filter(Boolean));
 const allowedColumns = new Set((allowedMatch?.[1] || '').split(',').map(column => column.trim().toLowerCase()).filter(Boolean));
 for (const [label, source] of [['English dashboard', en], ['Hindi dashboard', hi], ['Admin panel', admin]]) {
   const selects = [...source.matchAll(/\.from\(['"]member_profiles['"]\)\.select\(['"]([^'"]+)['"]\)/gi)];
