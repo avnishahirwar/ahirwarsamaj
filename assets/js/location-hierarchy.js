@@ -193,7 +193,7 @@
   }
   function attachAgeRanges(form) {
     form.querySelectorAll("[data-age-range]").forEach(select=>{
-      const old=clean(select.value),first=document.createElement("option");
+      const old=clean(select.value)||clean(new URLSearchParams(location.search).get(select.id)),first=document.createElement("option");
       first.value="";first.textContent=select.dataset.placeholder||t("Any age","कोई भी आयु");
       const options=[];
       for(let age=18;age<=100;age++){const o=document.createElement("option");o.value=String(age);o.textContent=String(age);options.push(o);}
