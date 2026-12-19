@@ -24,6 +24,8 @@ jobs:
         run: node --check assets/js/location-hierarchy.js
       - name: Check admin panel JavaScript syntax
         run: node --check assets/js/admin-panel.js
+      - name: Check public community listings JavaScript syntax
+        run: node --check assets/js/community-listings.js
       - name: Validate critical project files
         run: |
           test -s index.html
@@ -44,6 +46,11 @@ jobs:
           test -s supabase/migrations/20261219124000_authenticated_member_profile_select_grant.sql
           test -s supabase/migrations/20261219120000_admin_staff_content_read_policies.sql
           test -s assets/js/location-hierarchy.js
+          test -s assets/js/community-listings.js
+          test -s events.html
+          test -s directory.html
+          test -s hi/events.html
+          test -s hi/directory.html
           test -s supabase/migrations/202612190001_initial_schema.sql
           test -s supabase/migrations/202612190007_legacy_table_grants.sql
           test -s supabase/migrations/202612190009_global_location_and_short_memberships.sql
