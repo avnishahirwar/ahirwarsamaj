@@ -22,6 +22,8 @@ jobs:
         run: node scripts/validate-site.mjs
       - name: Check global location helper JavaScript syntax
         run: node --check assets/js/location-hierarchy.js
+      - name: Validate global location data and bilingual picker
+        run: node scripts/validate-location-data.mjs
       - name: Check admin panel JavaScript syntax
         run: node --check assets/js/admin-panel.js
       - name: Check public community listings JavaScript syntax
