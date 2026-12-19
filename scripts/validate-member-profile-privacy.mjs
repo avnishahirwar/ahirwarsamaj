@@ -38,10 +38,10 @@ if (/grant\s+select\s+on\s+public\.member_profiles\s+to\s+authenticated/i.test(m
   errors.push('The new migration must not re-grant table-wide SELECT.');
 }
 
-const allowedMatch = basePrivacy.match(/grant\\s+select\\s*\\(([\\s\\S]*?)\\)\\s*on\\s+public\\.member_profiles\\s+to\\s+authenticated/i);
+const allowedMatch = basePrivacy.match(/grant\s+select\s*\(([\s\S]*?)\)\s*on\s+public\.member_profiles\s+to\s+authenticated/i);
 const allowedColumns = new Set((allowedMatch?.[1] || '').split(',').map(column => column.trim().toLowerCase()).filter(Boolean));
 for (const [label, source] of [['English dashboard', en], ['Hindi dashboard', hi], ['Admin panel', admin]]) {
-  const selects = [...source.matchAll(/\\.from\\(['"]member_profiles['"]\\)\\.select\\(['"]([^'"]+)['"]\\)/gi)];
+  const selects = [...source.matchAll(/\.from\(['"]member_profiles['"]\)\.select\(['"]([^'"]+)['"]\)/gi)];
   if (!selects.length) errors.push(label + ' must retain its expected member_profiles read path.');
   for (const match of selects) {
     const columns = match[1].split(',').map(column => column.trim().toLowerCase());
@@ -52,7 +52,7 @@ for (const [label, source] of [['English dashboard', en], ['Hindi dashboard', hi
   if (label !== 'Admin panel') {
     requireText(source, "client.rpc('get_my_accepted_contact_participants')", label + ' must use the scoped accepted-contact RPC.');
   }
-  if (/from\(['"]member_profiles['"]\)\\.select\(['"]created_by,profile_owner_id['"]\)/i.test(source)) {
+  if (/from\(['"]member_profiles['"]\)\.select\(['"]created_by,profile_owner_id['"]\)/i.test(source)) {
     errors.push(label + ' must not select creator or profile-owner account IDs.');
   }
 }
