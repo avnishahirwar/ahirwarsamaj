@@ -9,7 +9,44 @@
   const dataUrl = name => new URL("../data/" + name, scriptUrl).toString();
   let dataPromise = null;
   const clean = value => String(value || "").trim();
-  const norm = value => clean(value).toLocaleLowerCase().replace(/[.\\s]+/g, " ");
+  const norm = value => clean(value).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().replace(/[’']/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ");
+  const DEVANAGARI = {
+    "अ":"a","आ":"a","इ":"i","ई":"i","उ":"u","ऊ":"u","ऋ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au",
+    "क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"ng","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"ny",
+    "ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n",
+    "प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","व":"v",
+    "श":"sh","ष":"sh","स":"s","ह":"h","ळ":"l","क़":"q","ख़":"kh","ग़":"gh","ज़":"z","ड़":"r","ढ़":"rh","फ़":"f",
+    "ा":"a","ि":"i","ी":"i","ु":"u","ू":"u","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au",
+    "ं":"n","ँ":"n","ः":"h","़":"","्":"","‌":"","‍":""
+  };
+  function romanize(value) {
+    const chars = [...String(value || "").normalize("NFC")];
+    let output = "";
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (ch === "्") continue;
+      if (Object.prototype.hasOwnProperty.call(DEVANAGARI, ch)) {
+        output += DEVANAGARI[ch];
+        if (/^[\u0915-\u0939]$/.test(ch)) {
+          const next = chars[i + 1];
+          const isMatra = /^[\u093e-\u094c]$/.test(next || "");
+          if (next !== "्" && !isMatra && (!next || /\s|[^\p{L}\p{N}]/u.test(next) || /^[\u0915-\u0939]$/.test(next))) output += "a";
+        }
+      } else output += ch;
+    }
+    return norm(output).replace(/\ba\b/g, "").replace(/([a-z])a(?=\s|$)/g, "$1");
+  }
+  function searchKeys(value) {
+    const direct = norm(value);
+    const phonetic = romanize(value);
+    return [direct, phonetic].filter(Boolean);
+  }
+  function matchesSearch(option, query) {
+    const keys = searchKeys(query);
+    const haystack = option.dataset.searchText || norm(option.textContent + " " + option.value);
+    const phoneticHaystack = option.dataset.phoneticSearchText || romanize(haystack);
+    return !keys.length || keys.some(key => haystack.includes(key) || phoneticHaystack.includes(key));
+  }
   const hi = () => document.documentElement.lang === "hi";
   const t = (en, hn) => hi() ? hn : en;
   const sort = values => values.sort((a, b) => a.label.localeCompare(b.label, hi() ? "hi" : "en"));
@@ -43,7 +80,8 @@
   function optionsFor(items) {
     return sort(items.map(item => ({
       value: clean(item.value),
-      label: clean(item.label) || clean(item.value)
+      label: clean(item.label) || clean(item.value),
+      aliases: (Array.isArray(item.aliases) ? item.aliases : []).map(clean).filter(Boolean)
     })).filter(item => item.value));
   }
   function refreshPicker(select) {
@@ -52,9 +90,8 @@
     const selected = [...select.options].find(option => option.value === select.value);
     picker.value.textContent = selected && selected.value !== "" ? selected.textContent : (select.dataset.placeholder || t("Choose an option", "विकल्प चुनें"));
     picker.value.classList.toggle("is-placeholder", !selected || selected.value === "");
-    const query = picker.search.value.trim().toLocaleLowerCase();
-    const options = [...select.options].filter(option => option.value !== "" &&
-      (!query || option.textContent.toLocaleLowerCase().includes(query) || option.value.toLocaleLowerCase().includes(query)));
+    const query = picker.search.value;
+    const options = [...select.options].filter(option => option.value !== "" && matchesSearch(option, query));
     picker.list.replaceChildren();
     if (!options.length) {
       const empty = document.createElement("div");
@@ -179,6 +216,9 @@
       const option = document.createElement("option");
       option.value = item.value;
       option.textContent = item.label;
+      const searchable = [item.value, item.label, ...(item.aliases || [])].filter(Boolean);
+      option.dataset.searchText = searchable.map(norm).join(" ");
+      option.dataset.phoneticSearchText = searchable.map(romanize).join(" ");
       return option;
     });
     const manual = document.createElement("option");
@@ -231,7 +271,8 @@
     fields.forEach(field => addSearch(field));
     const countryOptions = data.countries.map(item => ({
       value: item.name,
-      label: (hi() && item.hi ? item.hi : item.name) + (item.emoji ? " " + item.emoji : "")
+      label: (hi() && item.hi ? item.hi : item.name) + (item.emoji ? " " + item.emoji : ""),
+      aliases: [item.name, item.native, item.hi, item.iso2, item.iso3]
     }));
 
     function countryFor(value) {
@@ -254,7 +295,11 @@
         if (!k || seen.has(k)) return false;
         seen.add(k);
         return true;
-      }).map(item => ({ value: item.name, label: hi() && item.hi ? item.hi : item.name }));
+      }).map(item => ({
+        value: item.name,
+        label: hi() && item.hi ? item.hi : item.name,
+        aliases: [item.name, item.hi, item.state_code, item.type]
+      }));
     }
     function clearChild(field) {
       if (!field) return;
@@ -274,7 +319,8 @@
         : [];
       addOptions(region, rows.map(item => ({
         value: item.name,
-        label: (hi() && item.hi ? item.hi : item.name)
+        label: (hi() && item.hi ? item.hi : item.name),
+        aliases: [item.name, item.hi, item.iso3166_2, item.country_name]
       })));
       restore(region, form, oldValue || "");
       currentRegion = regionFor(target(region, form)?.value);

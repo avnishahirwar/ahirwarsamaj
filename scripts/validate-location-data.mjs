@@ -41,6 +41,24 @@ assert(picker.includes('location-picker-search'), 'search input is missing from 
 assert(picker.includes('Search here…') && picker.includes('यहाँ खोजें…'), 'search placeholder is missing in one language');
 assert(picker.includes('Other — enter manually') && picker.includes('अन्य — स्वयं लिखें'), 'manual fallback is missing in one language');
 assert(picker.includes('panel.append(search, list)'), 'search is not placed inside the opened dropdown panel');
+assert(picker.includes('function romanize') && picker.includes('function matchesSearch'), 'keyboard-independent search normalizer is missing');
+assert(picker.includes('item.native') && picker.includes('item.iso2') && picker.includes('item.iso3166_2'), 'country/state aliases are missing from searchable options');
+assert(picker.includes('item.hi') && picker.includes('phoneticSearchText'), 'Hindi and phonetic aliases are missing from searchable options');
+const helperStart = picker.indexOf('  const norm =');
+const helperEnd = picker.indexOf('\n  function target', helperStart);
+assert(helperStart >= 0 && helperEnd > helperStart, 'search helper block cannot be located for tests');
+const searchHelpers = new Function('clean', picker.slice(helperStart, helperEnd) + '\nreturn { norm, romanize, searchKeys, matchesSearch };') (value => String(value || '').trim());
+assert(searchHelpers.romanize('भोपाल') === 'bhopal', 'Hindi-to-Latin phonetic conversion failed for Bhopal');
+assert(searchHelpers.romanize('मध्य प्रदेश') === 'madhy pradesh', 'Hindi-to-Latin phonetic conversion failed for Madhya Pradesh');
+const bhopalOption = { value: 'Bhopal', textContent: 'Bhopal', dataset: { searchText: 'bhopal', phoneticSearchText: 'bhopal' } };
+const mpOption = { value: 'Madhya Pradesh', textContent: 'मध्य प्रदेश', dataset: { searchText: 'madhya pradesh मध्य प्रदेश', phoneticSearchText: 'madhy pradesh madhy pradesh' } };
+const indiaOption = { value: 'India', textContent: 'भारत', dataset: { searchText: 'india भारत in ind', phoneticSearchText: 'india bharat in ind' } };
+assert(searchHelpers.matchesSearch(bhopalOption, 'भोपाल') && searchHelpers.matchesSearch(bhopalOption, 'Bhopal'), 'Bhopal is not searchable in both scripts');
+assert(searchHelpers.matchesSearch(mpOption, 'मध्य प्रदेश') && searchHelpers.matchesSearch(mpOption, 'Madhya Pradesh'), 'Madhya Pradesh is not searchable in both scripts');
+assert(searchHelpers.matchesSearch(indiaOption, 'भारत') && searchHelpers.matchesSearch(indiaOption, 'India'), 'India is not searchable in both scripts');
+
+if (process.exitCode) process.exit(process.exitCode);
+console.log('Location data and bilingual picker checks passed: ' + countries.length + ' countries, ' + states.length + ' regions, ' + districts.length + ' districts; India ' + indiaStates.length + ' states/UTs; Madhya Pradesh ' + mpDistricts.length + ' districts; ' + orphanDistricts.length + ' source records have unmatched state IDs; Hindi/English keyboard matching passed.');
 
 if (process.exitCode) process.exit(process.exitCode);
 console.log('Location data and bilingual picker checks passed: ' + countries.length + ' countries, ' + states.length + ' regions, ' + districts.length + ' districts; India ' + indiaStates.length + ' states/UTs; Madhya Pradesh ' + mpDistricts.length + ' districts; ' + orphanDistricts.length + ' source records have unmatched state IDs.');
