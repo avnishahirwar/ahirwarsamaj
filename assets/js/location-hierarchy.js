@@ -206,7 +206,7 @@
     select.addEventListener("change", () => refreshPicker(select));
     refreshPicker(select);
   }
-  function addOptions(select, items) {
+  function addOptions(select, items, allowManual = true) {
     if (!select) return;
     select._locationItems = optionsFor(items);
     const placeholder = document.createElement("option");
@@ -225,7 +225,7 @@
     manual.value = MANUAL;
     manual.textContent = select.dataset.manualLabel || t("Other — enter manually", "अन्य — स्वयं लिखें");
     const previousValue = select.value;
-    select.replaceChildren(placeholder, ...options, manual);
+    select.replaceChildren(placeholder, ...options, ...(allowManual ? [manual] : []));
     if ([...select.options].some(option => option.value === previousValue)) select.value = previousValue;
     refreshPicker(select);
   }
@@ -307,7 +307,7 @@
       const hidden = target(field, form);
       if (hidden) hidden.value = "";
       if (field._locationSearch) field._locationSearch.value = "";
-      addOptions(field, []);
+      addOptions(field, [], false);
       field.value = "";
       showManual(field, form, false);
       refreshPicker(field);
@@ -321,14 +321,14 @@
         value: item.name,
         label: (hi() && item.hi ? item.hi : item.name),
         aliases: [item.name, item.hi, item.iso3166_2, item.country_name]
-      })));
+      })), Boolean(currentCountry));
       restore(region, form, oldValue || "");
       currentRegion = regionFor(target(region, form)?.value);
     }
     function populateDistricts(oldValue) {
       if (!district) return;
       const rows = districtOptionsFor(currentCountry, currentRegion);
-      addOptions(district, rows);
+      addOptions(district, rows, Boolean(currentCountry && currentRegion));
       restore(district, form, oldValue || "");
       if (status) {
         const message = rows.length
