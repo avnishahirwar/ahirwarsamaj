@@ -60,7 +60,7 @@ if (!robots.includes('Sitemap: https://ahirwarsangam.com/sitemap.xml')) errors.p
 const sitemap = fs.readFileSync(path.resolve(root, 'sitemap.xml'), 'utf8');
 if (sitemap.includes('ahirwarsamaj.com')) errors.push('sitemap.xml: legacy domain reference found');
 if (!sitemap.includes('<urlset') || !sitemap.includes('</urlset>')) errors.push('sitemap.xml: invalid urlset wrapper');
-const sitemapUrls = (sitemap.match(/<loc>[^<]*<\\/loc>/g) || []).map(tag => tag.slice(5, -6));
+const sitemapUrls = sitemap.split('<loc>').slice(1).map(part => part.split('</loc>')[0]).filter(Boolean);
 if (sitemapUrls.length === 0) errors.push('sitemap.xml: no URLs found');
 for (const url of sitemapUrls) {
   if (!url.startsWith('https://ahirwarsangam.com/')) errors.push('sitemap.xml: non-canonical URL ' + url);
