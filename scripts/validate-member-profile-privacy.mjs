@@ -4,6 +4,9 @@ const migration = fs.readFileSync('supabase/migrations/20261219130000_restore_me
 const basePrivacy = fs.readFileSync('supabase/migrations/202612190002_secure_profile_search.sql', 'utf8').toLowerCase();
 const en = fs.readFileSync('dashboard.html', 'utf8');
 const hi = fs.readFileSync('hi/dashboard.html', 'utf8');
+const admin = fs.readFileSync('assets/js/admin-panel.js', 'utf8');
+const searchEn = fs.readFileSync('search.html', 'utf8');
+const searchHi = fs.readFileSync('hi/search.html', 'utf8');
 const errors = [];
 
 function requireText(source, text, message) {
@@ -35,12 +38,26 @@ if (/grant\s+select\s+on\s+public\.member_profiles\s+to\s+authenticated/i.test(m
   errors.push('The new migration must not re-grant table-wide SELECT.');
 }
 
-for (const [label, source] of [['English dashboard', en], ['Hindi dashboard', hi]]) {
-  requireText(source, "client.rpc('get_my_accepted_contact_participants')", label + ' must use the scoped accepted-contact RPC.');
-  if (/from\(['"]member_profiles['"]\)\.select\(['"]created_by,profile_owner_id['"]\)/i.test(source)) {
+const allowedMatch = basePrivacy.match(/grant\\s+select\\s*\\(([\\s\\S]*?)\\)\\s*on\\s+public\\.member_profiles\\s+to\\s+authenticated/i);
+const allowedColumns = new Set((allowedMatch?.[1] || '').split(',').map(column => column.trim().toLowerCase()).filter(Boolean));
+for (const [label, source] of [['English dashboard', en], ['Hindi dashboard', hi], ['Admin panel', admin]]) {
+  const selects = [...source.matchAll(/\\.from\\(['"]member_profiles['"]\\)\\.select\\(['"]([^'"]+)['"]\\)/gi)];
+  if (!selects.length) errors.push(label + ' must retain its expected member_profiles read path.');
+  for (const match of selects) {
+    const columns = match[1].split(',').map(column => column.trim().toLowerCase());
+    if (columns.includes('*') || columns.some(column => !allowedColumns.has(column))) {
+      errors.push(label + ' selects a column outside the safe member_profiles allow-list: ' + match[1]);
+    }
+  }
+  if (label !== 'Admin panel') {
+    requireText(source, "client.rpc('get_my_accepted_contact_participants')", label + ' must use the scoped accepted-contact RPC.');
+  }
+  if (/from\(['"]member_profiles['"]\)\\.select\(['"]created_by,profile_owner_id['"]\)/i.test(source)) {
     errors.push(label + ' must not select creator or profile-owner account IDs.');
   }
 }
+requireText(searchEn, ".from('public_member_profiles')", 'English public search must use the privacy-safe profile view.');
+requireText(searchHi, ".from('public_member_profiles')", 'Hindi public search must use the privacy-safe profile view.');
 
 if (errors.length) {
   console.error(errors.join('\n'));
