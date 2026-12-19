@@ -134,7 +134,7 @@
       .location-picker-option{display:block;width:100%;padding:11px 10px;border:0;border-radius:7px;background:#fff;color:#302629;font:inherit;text-align:left;cursor:pointer}
       .location-picker-option:hover,.location-picker-option[aria-selected="true"]{background:#f0f7ed}
       .location-picker-empty{padding:14px 10px;color:#756b67;font-size:13px}
-      @media(max-width:600px){.location-picker-panel{max-height:55vh}}
+      @media(max-width:600px){.location-picker-panel{position:fixed;left:12px;right:12px;top:auto;bottom:12px;max-height:min(58vh,440px);padding:12px;border-radius:16px;box-shadow:0 18px 48px rgba(30,20,15,.28)}.location-picker-search{min-height:52px;font-size:16px}.location-picker-option{min-height:48px;padding:12px}.location-picker-trigger{min-height:52px}}
     `;
     document.head.append(style);
   }
