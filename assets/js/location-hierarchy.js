@@ -46,12 +46,16 @@
       label: clean(item.label) || clean(item.value)
     })).filter(item => item.value));
   }
-  function addOptions(select, items) {
-    if (!select) return;
+  function applySearch(select, query) {
+    if (!select || !select._locationItems) return;
+    const needle = norm(query);
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = select.dataset.placeholder || t("Choose an option", "विकल्प चुनें");
-    const options = optionsFor(items).map(item => {
+    const matches = select._locationItems.filter(item =>
+      !needle || norm(item.label).includes(needle) || norm(item.value).includes(needle)
+    );
+    const options = matches.map(item => {
       const option = document.createElement("option");
       option.value = item.value;
       option.textContent = item.label;
@@ -60,7 +64,35 @@
     const manual = document.createElement("option");
     manual.value = MANUAL;
     manual.textContent = select.dataset.manualLabel || t("Other — enter manually", "अन्य — स्वयं लिखें");
+    const previousValue = select.value;
     select.replaceChildren(placeholder, ...options, manual);
+    if ([...select.options].some(option => option.value === previousValue)) select.value = previousValue;
+  }
+  function addOptions(select, items) {
+    if (!select) return;
+    select._locationItems = optionsFor(items);
+    const search = select._locationSearch;
+    applySearch(select, search ? search.value : "");
+  }
+  function addSearch(select, form) {
+    if (!select || select._locationSearch) return;
+    const input = document.createElement("input");
+    input.type = "search";
+    input.className = "location-search-input";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.setAttribute("aria-label", t("Search location options", "स्थान विकल्प खोजें"));
+    input.placeholder = t("⌕  Search country / region / district", "⌕  देश / राज्य / जिला खोजें");
+    input.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:10px 12px;border:1px solid #cfc4ba;border-radius:8px;background:#fff;font:inherit;min-height:44px";
+    select.parentNode.insertBefore(input, select);
+    select._locationSearch = input;
+    input.addEventListener("input", () => applySearch(select, input.value));
+    select.addEventListener("change", () => {
+      if (input.value) {
+        input.value = "";
+        applySearch(select, "");
+      }
+    });
   }
   function showManual(select, form, enabled, value) {
     const input = manualInput(select, form);
@@ -97,6 +129,7 @@
     let currentCountry = null;
     let currentRegion = null;
 
+    fields.forEach(field => addSearch(field, form));
     const countryOptions = data.countries.map(item => ({
       value: item.name,
       label: (hi() && item.hi ? item.hi : item.name) + (item.emoji ? " " + item.emoji : "")
@@ -129,6 +162,7 @@
       previous.set(field.id, "");
       const hidden = target(field, form);
       if (hidden) hidden.value = "";
+      if (field._locationSearch) field._locationSearch.value = "";
       addOptions(field, []);
       field.value = "";
       showManual(field, form, false);
@@ -264,7 +298,7 @@
       document.querySelectorAll("[data-location-status]").forEach(status => setStatus(status,
         t("Location lists could not be loaded. Please refresh or use manual entry.", "स्थान सूची लोड नहीं हुई। पेज रीफ्रेश करें या स्वयं लिखें।")
       ));
-      document.querySelectorAll('[data-location-level]').forEach(select => {
+      document.querySelectorAll("[data-location-level]").forEach(select => {
         addOptions(select, []);
         select.value = MANUAL;
         const form = select.closest("form, .searchBox");
