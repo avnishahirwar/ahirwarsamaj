@@ -65,7 +65,7 @@
 
   function target(select, form) {
     const id = select && select.dataset.valueTarget;
-    return id ? form.querySelector("#" + CSS.escape(id)) : null;
+    return id ? form.querySelector("#" + CSS.escape(id)) : select;
   }
   function manualInput(select, form) {
     return form.querySelector('[data-location-manual-for="' + select.id + '"]');
@@ -209,6 +209,18 @@
   function addOptions(select, items, allowManual = true) {
     if (!select) return;
     select._locationItems = optionsFor(items);
+    if (select.tagName === "INPUT") {
+      const listId = select.getAttribute("list");
+      const list = listId ? document.getElementById(listId) : null;
+      if (list) list.replaceChildren(...select._locationItems.map(item => {
+        const option = document.createElement("option");
+        option.value = item.value;
+        option.label = item.label;
+        option.dataset.searchText = [item.value, item.label, ...(item.aliases || [])].map(norm).join(" ");
+        return option;
+      }));
+      return;
+    }
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = select.dataset.placeholder || t("Choose an option", "विकल्प चुनें");
@@ -243,6 +255,11 @@
   }
   function restore(select, form, oldValue) {
     if (!select) return;
+    if (select.tagName === "INPUT") {
+      select.value = oldValue || "";
+      showManual(select, form, false);
+      return;
+    }
     const match = [...select.options].find(option => option.value !== MANUAL && norm(option.value) === norm(oldValue));
     if (match && oldValue) {
       select.value = match.value;
@@ -276,7 +293,7 @@
     }));
 
     function countryFor(value) {
-      return data.countries.find(item => norm(item.name) === norm(value) || norm(item.iso2) === norm(value)) || null;
+      return data.countries.find(item => norm(item.name) === norm(value) || norm(item.iso2) === norm(value) || norm(item.native) === norm(value) || norm(item.hi) === norm(value)) || null;
     }
     function regionFor(value) {
       if (!currentCountry) return null;
@@ -345,7 +362,7 @@
     populateDistricts(previous.get(district?.id));
     if (status && !district) setStatus(status, t("Choose a country and region from the lists.", "सूची से देश और राज्य/क्षेत्र चुनें।"));
 
-    country.addEventListener("change", () => {
+    country.addEventListener(country.tagName === "INPUT" ? "change" : "change", () => {
       showManual(country, form, country.value === MANUAL);
       currentCountry = countryFor(target(country, form)?.value);
       currentRegion = null;
