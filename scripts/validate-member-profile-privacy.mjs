@@ -42,7 +42,7 @@ if (/grant\s+select\s+on\s+public\.member_profiles\s+to\s+authenticated/i.test(m
 const baseGrants = [...basePrivacy.matchAll(/grant\s+select\s*\(([\s\S]*?)\)\s*on\s+public\.member_profiles\s+to\s+authenticated/gi)];
 const locationGrants = [...locationPrivacy.matchAll(/grant\s+select\s*\(([\s\S]*?)\)\s*on\s+public\.member_profiles\s+to\s+authenticated/gi)];
 const allowedColumns = new Set([...baseGrants, ...locationGrants].flatMap(grant => grant[1].split(',')).map(column => column.trim().toLowerCase()).filter(Boolean));
-const allowedColumns = new Set((allowedMatch?.[1] || '').split(',').map(column => column.trim().toLowerCase()).filter(Boolean));
+requireText(locationPrivacy, 'grant select (country_iso3, admin1_code, admin2_region, admin2_code, district)', 'The additive location migration must preserve explicitly granted safe district fields.');
 for (const [label, source] of [['English dashboard', en], ['Hindi dashboard', hi], ['Admin panel', admin]]) {
   const selects = [...source.matchAll(/\.from\(['"]member_profiles['"]\)\.select\(['"]([^'"]+)['"]\)/gi)];
   if (!selects.length) errors.push(label + ' must retain its expected member_profiles read path.');
