@@ -115,26 +115,17 @@ create policy "Accepted connection participants create conversation" on public.m
 for insert to authenticated
 with check (private.is_valid_accepted_contact_pair(contact_request_id, requester_id, recipient_id));
 
--- Remove the later table-wide SELECT grant. Earlier column-level grants remain.
-revoke select on table public.member_profiles from authenticated;
-
+-- Stage 1: install the server-side ownership helpers and RPC while keeping the
+-- legacy table-wide SELECT grant in place. This lets the old dashboard continue
+-- working until the RPC-based dashboard is deployed. A later migration performs
+-- the final column-privacy cutover.
 do $verification$
 begin
-  if exists (
-    select 1 from information_schema.table_privileges
-    where grantee = 'authenticated' and table_schema = 'public'
-      and table_name = 'member_profiles' and privilege_type = 'SELECT'
-  ) or has_table_privilege(
+  if not has_table_privilege(
     'authenticated', 'public.member_profiles', 'SELECT'
   ) then
-    raise exception 'member_profiles still has a table-wide SELECT grant';
+    raise exception 'Expected legacy member_profiles SELECT grant before dashboard cutover';
   end if;
-
-  if has_column_privilege('authenticated', 'public.member_profiles', 'date_of_birth', 'SELECT')
-    or has_column_privilege('authenticated', 'public.member_profiles', 'consent_confirmed_at', 'SELECT')
-    or has_column_privilege('authenticated', 'public.member_profiles', 'created_by', 'SELECT')
-    or has_column_privilege('authenticated', 'public.member_profiles', 'profile_owner_id', 'SELECT')
-  then raise exception 'Sensitive member_profiles columns remain selectable'; end if;
 
   if not has_column_privilege('authenticated', 'public.member_profiles', 'full_name', 'SELECT')
     or not has_column_privilege('authenticated', 'public.member_profiles', 'district', 'SELECT')
