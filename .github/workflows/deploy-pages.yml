@@ -26,6 +26,14 @@ jobs:
         run: node --check assets/js/admin-panel.js
       - name: Check public community listings JavaScript syntax
         run: node --check assets/js/community-listings.js
+      - name: Validate published contact details
+        run: |
+          for file in contact.html privacy.html terms.html refund.html hi/contact.html hi/privacy.html hi/terms.html hi/refund.html; do
+            grep -q 'Avnish Ahirwar' "$file"
+            grep -q 'avnishahirwar415@gmail.com' "$file"
+          done
+          for file in contact.html privacy.html terms.html refund.html; do grep -q 'Bhopal, Madhya Pradesh, India' "$file"; done
+          for file in hi/contact.html hi/privacy.html hi/terms.html hi/refund.html; do grep -q 'भोपाल, मध्य प्रदेश, भारत' "$file"; done
       - name: Validate critical project files
         run: |
           test -s index.html
