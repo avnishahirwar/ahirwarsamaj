@@ -51,6 +51,10 @@ jobs:
           test -s directory.html
           test -s hi/events.html
           test -s hi/directory.html
+          test -s contact.html
+          test -s hi/contact.html
+          test -s privacy.html
+          test -s hi/privacy.html
           test -s supabase/migrations/202612190001_initial_schema.sql
           test -s supabase/migrations/202612190007_legacy_table_grants.sql
           test -s supabase/migrations/202612190009_global_location_and_short_memberships.sql
