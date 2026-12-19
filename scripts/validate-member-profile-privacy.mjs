@@ -11,6 +11,7 @@ function requireText(source, text, message) {
 }
 
 requireText(migration, 'revoke select on table public.member_profiles from authenticated', 'The table-wide member_profiles SELECT grant must be revoked.');
+requireText(migration, "has_table_privilege(\n    'authenticated', 'public.member_profiles', 'select'", 'The migration must verify that inherited table-wide SELECT is also absent.');
 requireText(migration, 'private.can_request_contact_profile(profile_id)', 'Contact-request inserts must use a server-side owner/block helper.');
 requireText(migration, 'private.can_read_contact_request(profile_id, requester_id)', 'Contact-request reads must use a server-side participant helper.');
 requireText(migration, 'private.can_respond_to_contact_request(profile_id, requester_id)', 'Contact-request responses must use a server-side recipient helper.');
