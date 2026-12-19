@@ -65,7 +65,7 @@
 
   function target(select, form) {
     const id = select && select.dataset.valueTarget;
-    return id ? form.querySelector("#" + CSS.escape(id)) : null;
+    return id ? form.querySelector("#" + CSS.escape(id)) : select;
   }
   function manualInput(select, form) {
     return form.querySelector('[data-location-manual-for="' + select.id + '"]');
@@ -130,11 +130,11 @@
       .location-picker-panel{position:absolute;z-index:1000;top:calc(100% + 5px);left:0;right:0;max-height:min(360px,65vh);display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #d8cec5;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(30,20,15,.18)}
       .location-picker-panel[hidden]{display:none}
       .location-picker-search{display:block;width:100%;flex:0 0 auto;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #cfc4ba;border-radius:8px;background:#fff;color:#302629;font:inherit}
-      .location-picker-list{overflow:auto;overscroll-behavior:contain;min-height:0}
+      .location-picker-list{flex:1 1 auto;overflow:auto;overscroll-behavior:contain;min-height:0}
       .location-picker-option{display:block;width:100%;padding:11px 10px;border:0;border-radius:7px;background:#fff;color:#302629;font:inherit;text-align:left;cursor:pointer}
       .location-picker-option:hover,.location-picker-option[aria-selected="true"]{background:#f0f7ed}
       .location-picker-empty{padding:14px 10px;color:#756b67;font-size:13px}
-      @media(max-width:600px){.location-picker-panel{max-height:55vh}}
+      @media(max-width:600px){.location-picker-panel{position:fixed;left:12px;right:12px;top:auto;bottom:12px;max-height:min(58vh,440px);padding:12px;border-radius:16px;box-shadow:0 18px 48px rgba(30,20,15,.28)}.location-picker-search{min-height:52px;font-size:16px}.location-picker-option{min-height:48px;padding:12px}.location-picker-trigger{min-height:52px}}
     `;
     document.head.append(style);
   }
@@ -206,9 +206,21 @@
     select.addEventListener("change", () => refreshPicker(select));
     refreshPicker(select);
   }
-  function addOptions(select, items) {
+  function addOptions(select, items, allowManual = true) {
     if (!select) return;
     select._locationItems = optionsFor(items);
+    if (select.tagName === "INPUT") {
+      const listId = select.getAttribute("list");
+      const list = listId ? document.getElementById(listId) : null;
+      if (list) list.replaceChildren(...select._locationItems.map(item => {
+        const option = document.createElement("option");
+        option.value = item.value;
+        option.label = item.label;
+        option.dataset.searchText = [item.value, item.label, ...(item.aliases || [])].map(norm).join(" ");
+        return option;
+      }));
+      return;
+    }
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = select.dataset.placeholder || t("Choose an option", "विकल्प चुनें");
@@ -225,12 +237,14 @@
     manual.value = MANUAL;
     manual.textContent = select.dataset.manualLabel || t("Other — enter manually", "अन्य — स्वयं लिखें");
     const previousValue = select.value;
-    select.replaceChildren(placeholder, ...options, manual);
+    select.replaceChildren(placeholder, ...options, ...(allowManual ? [manual] : []));
     if ([...select.options].some(option => option.value === previousValue)) select.value = previousValue;
     refreshPicker(select);
   }
   function addSearch(select) {
-    buildPicker(select);
+    // Native input+datalist fields on the homepages must not be wrapped by
+    // the custom select picker (inputs do not expose select.options).
+    if (select && select.tagName === "SELECT") buildPicker(select);
   }
   function showManual(select, form, enabled, value) {
     const input = manualInput(select, form);
@@ -243,6 +257,11 @@
   }
   function restore(select, form, oldValue) {
     if (!select) return;
+    if (select.tagName === "INPUT") {
+      select.value = oldValue || "";
+      showManual(select, form, false);
+      return;
+    }
     const match = [...select.options].find(option => option.value !== MANUAL && norm(option.value) === norm(oldValue));
     if (match && oldValue) {
       select.value = match.value;
@@ -276,7 +295,7 @@
     }));
 
     function countryFor(value) {
-      return data.countries.find(item => norm(item.name) === norm(value) || norm(item.iso2) === norm(value)) || null;
+      return data.countries.find(item => norm(item.name) === norm(value) || norm(item.iso2) === norm(value) || norm(item.native) === norm(value) || norm(item.hi) === norm(value)) || null;
     }
     function regionFor(value) {
       if (!currentCountry) return null;
@@ -307,7 +326,7 @@
       const hidden = target(field, form);
       if (hidden) hidden.value = "";
       if (field._locationSearch) field._locationSearch.value = "";
-      addOptions(field, []);
+      addOptions(field, [], false);
       field.value = "";
       showManual(field, form, false);
       refreshPicker(field);
@@ -321,14 +340,14 @@
         value: item.name,
         label: (hi() && item.hi ? item.hi : item.name),
         aliases: [item.name, item.hi, item.iso3166_2, item.country_name]
-      })));
+      })), Boolean(currentCountry));
       restore(region, form, oldValue || "");
       currentRegion = regionFor(target(region, form)?.value);
     }
     function populateDistricts(oldValue) {
       if (!district) return;
       const rows = districtOptionsFor(currentCountry, currentRegion);
-      addOptions(district, rows);
+      addOptions(district, rows, Boolean(currentCountry && currentRegion));
       restore(district, form, oldValue || "");
       if (status) {
         const message = rows.length
@@ -345,7 +364,7 @@
     populateDistricts(previous.get(district?.id));
     if (status && !district) setStatus(status, t("Choose a country and region from the lists.", "सूची से देश और राज्य/क्षेत्र चुनें।"));
 
-    country.addEventListener("change", () => {
+    country.addEventListener(country.tagName === "INPUT" ? "change" : "change", () => {
       showManual(country, form, country.value === MANUAL);
       currentCountry = countryFor(target(country, form)?.value);
       currentRegion = null;
