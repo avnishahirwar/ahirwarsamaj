@@ -107,6 +107,7 @@ async function savePlan(e){
 function injectExtraModules(){
   const adminOnly=currentRole==='admin';
   makeExtraPanel('contactRequests',T.moduleContacts,hi?'सदस्यों के संपर्क/रुचि अनुरोध। केवल स्थिति बदली जा सकती है।':'All member contact/interest requests. Only status is editable.');
+  makeExtraPanel('communityPosts',hi?'सामुदायिक पोस्ट':'Community posts',hi?'सदस्यों की पोस्ट की समीक्षा और प्रकाशन।':'Review, publish or hide member community posts.');
   makeExtraPanel('memberships',T.moduleMemberships,hi?'सदस्यता इतिहास केवल पढ़ने के लिए है; सक्रिय करना सर्वर के नियंत्रण में है।':'Read-only membership history; activation remains server-controlled.');
   makeExtraPanel('paymentOrders',T.modulePayments,hi?'भुगतान रिकॉर्ड केवल पढ़ने के लिए हैं। प्रदाता संदर्भ और गोपनीय कुंजियाँ नहीं दिखाई जातीं।':'Read-only payment ledger. Provider payment references and secrets are never displayed.');
   makeExtraPanel('legacyProfiles',T.moduleLegacy,hi?'पुराने प्रोफाइल रिकॉर्ड सुरक्षित हैं। केवल सत्यापन स्थिति दिखाई जाती है; निजी संपर्क और आय के फ़ील्ड छिपे रहते हैं।':'Older profile records are preserved. Only verification flags are shown; private contact and income fields are omitted.');
@@ -260,8 +261,9 @@ async function loadMemberAccounts(reset=true){
     if(accountHasMore){const b=button(hi?'अधिक खाते लोड करें':'Load more accounts',()=>loadMemberAccounts(false),true);b.id='accountsLoadMore';x.loadMore=b;x.body.append(b);}
   }catch(e){x.status.textContent=e.message||T.accountUnavailable;if(reset)empty(x.list);}
 }
+async function loadCommunityPosts(){if(!extraPanels.communityPosts)return;const x=extraPanels.communityPosts;const {data,error}=await db.from('community_posts').select('id,author_id,body,status,created_at').order('created_at',{ascending:false}).limit(200);clear(x.list);if(error){x.status.textContent=error.message;empty(x.list);return;}const rows=data||[];x.status.textContent=rows.length+' '+(hi?'पोस्ट':'posts');if(!rows.length){empty(x.list);return;}rows.forEach(p=>{const actions=[];if(p.status!=='published')actions.push(button(hi?'प्रकाशित करें':'Publish',()=>update('community_posts',p.id,{status:'published'},loadCommunityPosts)));if(p.status!=='hidden')actions.push(button(hi?'छिपाएँ':'Hide',()=>update('community_posts',p.id,{status:'hidden'},loadCommunityPosts),true));x.list.append(card((p.body||'').slice(0,140),((hi?'लेखक: ':'Author: ')+p.author_id+' · '+date(p.created_at)),p.status,actions));});}
 async function loadExtraModules(){
-  const jobs=[loadContactRequests(),loadMembershipLedger(),loadPaymentLedger(),loadLegacyProfiles(),loadLegacySubscriptions(),loadStaffRoles(),loadMemberAccounts()];
+  const jobs=[loadContactRequests(),loadMembershipLedger(),loadPaymentLedger(),loadLegacyProfiles(),loadLegacySubscriptions(),loadStaffRoles(),loadMemberAccounts(),loadCommunityPosts()];
   await Promise.allSettled(jobs);
 }
 async function updatePlanView(){
