@@ -130,7 +130,7 @@
       .location-picker-panel{position:absolute;z-index:1000;top:calc(100% + 5px);left:0;right:0;max-height:min(360px,65vh);display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #d8cec5;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(30,20,15,.18)}
       .location-picker-panel[hidden]{display:none}
       .location-picker-search{display:block;width:100%;flex:0 0 auto;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #cfc4ba;border-radius:8px;background:#fff;color:#302629;font:inherit}
-      .location-picker-list{overflow:auto;overscroll-behavior:contain;min-height:0}
+      .location-picker-list{flex:1 1 auto;overflow:auto;overscroll-behavior:contain;min-height:0}
       .location-picker-option{display:block;width:100%;padding:11px 10px;border:0;border-radius:7px;background:#fff;color:#302629;font:inherit;text-align:left;cursor:pointer}
       .location-picker-option:hover,.location-picker-option[aria-selected="true"]{background:#f0f7ed}
       .location-picker-empty{padding:14px 10px;color:#756b67;font-size:13px}
